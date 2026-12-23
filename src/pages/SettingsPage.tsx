@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BackupSettings } from '../components/BackupSettings'
+import { AppInfo, InstallNotice, UpdateNotice } from '../components/PwaNotice'
 import { Button, Card, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
 import { money, parseRate } from '../lib/format'
 import { newId, updateSettings, useStore } from '../store'
@@ -9,10 +10,13 @@ import type { MenuItem } from '../types'
 export function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-3">
+      <UpdateNotice />
+      <InstallNotice />
       <MenuSettings />
       <RateSettings />
       <CategorySettings />
       <BackupSettings />
+      <AppInfo />
     </div>
   )
 }

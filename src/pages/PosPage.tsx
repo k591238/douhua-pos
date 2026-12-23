@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CheckoutDialog } from '../components/CheckoutDialog'
 import { CollectDialog, PendingList, type CollectTarget } from '../components/PendingList'
+import { InstallNotice, UpdateNotice } from '../components/PwaNotice'
 import { Button, Field, TextInput } from '../components/ui'
 import { VoidDialog } from '../components/VoidDialog'
 import { money, orderLabel } from '../lib/format'
@@ -169,6 +170,8 @@ function OpenShift() {
   })
   return (
     <div className="mx-auto max-w-md space-y-4 p-6">
+      <UpdateNotice />
+      <InstallNotice />
       <h2 className="text-2xl font-black">開啟今日場次</h2>
       <Field label="場次名稱（日期＋市集名）">
         <TextInput value={name} onChange={setName} placeholder="例如 12/26 華山市集" maxLength={30} />

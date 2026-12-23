@@ -5,6 +5,7 @@ import { HistoryPage } from './pages/HistoryPage'
 import { PosPage } from './pages/PosPage'
 import { SettlePage } from './pages/SettlePage'
 import { SettingsPage } from './pages/SettingsPage'
+import { usePwa } from './pwa'
 import { useStore } from './store'
 import { hideToast, useToast } from './toast'
 
@@ -19,6 +20,7 @@ type Tab = (typeof TABS)[number]['id']
 export default function App() {
   const { shift, saveFailed } = useStore()
   const toast = useToast()
+  const { updateReady } = usePwa()
   const [tab, setTab] = useState<Tab>('pos')
   const [renaming, setRenaming] = useState(false)
 
@@ -94,6 +96,9 @@ export default function App() {
               {t.icon}
             </span>
             {t.label}
+            {t.id === 'settings' && updateReady && (
+              <span className="ml-1 rounded-full bg-red-700 px-1.5 text-base text-white">新</span>
+            )}
           </button>
         ))}
       </nav>
