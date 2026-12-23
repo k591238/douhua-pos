@@ -95,6 +95,16 @@ export function Section({ title, children }: { title: string; children: ReactNod
   )
 }
 
+export function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border-2 border-stone-400 bg-white p-4">
+      <h2 className="text-xl font-black">{title}</h2>
+      {hint && <p className="mt-1">{hint}</p>}
+      <div className="mt-3 space-y-3">{children}</div>
+    </section>
+  )
+}
+
 export function Dialog({
   title,
   onClose,

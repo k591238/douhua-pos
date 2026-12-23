@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShiftNameDialog } from './components/ShiftNameDialog'
 import { soldBowls } from './lib/orders'
 import { PosPage } from './pages/PosPage'
+import { SettlePage } from './pages/SettlePage'
 import { SettingsPage } from './pages/SettingsPage'
 import { useStore } from './store'
 import { hideToast, useToast } from './toast'
@@ -74,7 +75,7 @@ export default function App() {
 
       <main className="min-h-0 flex-1 overflow-y-auto">
         {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} />}
-        {tab === 'settle' && <ComingSoon text="開攤本金、收攤盤點與結算會在 Phase 2 完成" />}
+        {tab === 'settle' && <SettlePage goPos={() => setTab('pos')} />}
         {tab === 'history' && <ComingSoon text="訂單明細、作廢與銷量圖表會在 Phase 3 完成" />}
         {tab === 'settings' && <SettingsPage />}
       </main>

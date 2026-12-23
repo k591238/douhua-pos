@@ -1,6 +1,12 @@
 import type { Order, PaymentMethod } from '../types'
 
-export const money = (n: number) => `NT$${n.toLocaleString('zh-TW')}`
+const digits = (n: number) => Math.abs(n).toLocaleString('zh-TW')
+
+export const money = (n: number) => `${n < 0 ? '-' : ''}NT$${digits(n)}`
+
+/** 現金盤點差額 */
+export const diffLabel = (diff: number) =>
+  diff === 0 ? '完全吻合' : diff > 0 ? `溢收 +$${digits(diff)}` : `短少 -$${digits(diff)}`
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   cash: '現金',

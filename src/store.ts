@@ -9,7 +9,7 @@ import {
   SCHEMA_VERSION,
 } from './lib/schema'
 import { readJson, writeJson } from './lib/storage'
-import type { Draft, Order, PaidMethod, Settings, Shift } from './types'
+import type { CashCount, Draft, Expense, Order, PaidMethod, Settings, Shift } from './types'
 
 interface Persisted {
   settings: Settings
@@ -103,6 +103,25 @@ export function openShift(name: string) {
 export function renameShift(name: string) {
   if (state.shift) update({ shift: { ...state.shift, name } })
 }
+
+const patchShift = (patch: (s: Shift) => Partial<Shift>) => {
+  if (state.shift) update({ shift: { ...state.shift, ...patch(state.shift) } })
+}
+
+/** 開攤本金／收攤盤點：逐項即時存檔，清點到一半被打斷也不會遺失 */
+export const setCashCount = (field: 'openingCash' | 'closingCash', count: CashCount) =>
+  patchShift(() => ({ [field]: count }))
+
+/** 依 id 新增或更新一筆支出 */
+export const saveExpense = (expense: Expense) =>
+  patchShift(({ expenses }) => ({
+    expenses: expenses.some((e) => e.id === expense.id)
+      ? expenses.map((e) => (e.id === expense.id ? expense : e))
+      : [...expenses, expense],
+  }))
+
+export const deleteExpense = (id: string) =>
+  patchShift(({ expenses }) => ({ expenses: expenses.filter((e) => e.id !== id) }))
 
 export const setDraft = (draft: Draft) => update({ draft })
 

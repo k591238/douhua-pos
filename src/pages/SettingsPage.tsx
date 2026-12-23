@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Button, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
+import { useState } from 'react'
+import { Button, Card, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
 import { money, parseRate } from '../lib/format'
 import { newId, updateSettings, useStore } from '../store'
 import { showToast } from '../toast'
@@ -12,16 +12,6 @@ export function SettingsPage() {
       <RateSettings />
       <CategorySettings />
     </div>
-  )
-}
-
-function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border-2 border-stone-400 bg-white p-4">
-      <h2 className="text-xl font-black">{title}</h2>
-      {hint && <p className="mt-1">{hint}</p>}
-      <div className="mt-3 space-y-3">{children}</div>
-    </section>
   )
 }
 

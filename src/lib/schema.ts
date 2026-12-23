@@ -77,7 +77,13 @@ export function normalizeShift(raw: unknown): Shift | null {
     orders: list(raw.orders).map(order),
     openingCash: isObject(raw.openingCash) ? raw.openingCash : {},
     closingCash: isObject(raw.closingCash) ? raw.closingCash : {},
-    expenses: list(raw.expenses).map((e) => ({ id: '', category: '雜支', amount: 0, note: '', ...e })),
+    expenses: list(raw.expenses).map((e, i) => ({
+      id: `legacy-${i + 1}`,
+      category: '雜支',
+      amount: 0,
+      note: '',
+      ...e,
+    })),
     feeRates: isObject(raw.feeRates) ? feeRates(raw.feeRates) : null,
   } as Shift
 }

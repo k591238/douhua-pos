@@ -5,7 +5,7 @@ import { Button, Choice, Dialog } from './ui'
 
 const KEYS: PadKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'back']
 
-/** 自製數字盤，不使用 input，因此不會叫出手機系統鍵盤。收現與折讓共用 */
+/** 自製數字盤，不使用 input，因此不會叫出手機系統鍵盤。收現、折讓、清點與雜支共用 */
 export function NumberPad({
   title,
   label,
@@ -14,6 +14,9 @@ export function NumberPad({
   max = MAX_CASH,
   above,
   below,
+  format = money,
+  confirmLabel = '確定',
+  allowEmpty = false,
   onConfirm,
   onClose,
 }: {
@@ -23,9 +26,13 @@ export function NumberPad({
   /** 累加快捷鈕 */
   steps: readonly number[]
   max?: number
-  above: ReactNode
+  above?: ReactNode
   /** 依目前輸入金額顯示的結果 */
-  below: (amount: number) => ReactNode
+  below?: (amount: number) => ReactNode
+  format?: (amount: number) => string
+  confirmLabel?: string
+  /** 允許未輸入就確定，視為 0（清點數量用） */
+  allowEmpty?: boolean
   onConfirm: (amount: number) => void
   onClose: () => void
 }) {
@@ -38,21 +45,21 @@ export function NumberPad({
         <Button
           variant="primary"
           className="min-h-16 w-full text-2xl"
-          disabled={amount === null}
-          onClick={() => amount !== null && onConfirm(amount)}
+          disabled={amount === null && !allowEmpty}
+          onClick={() => onConfirm(amount ?? 0)}
         >
-          {amount === null ? '請輸入金額' : '確定'}
+          {amount === null && !allowEmpty ? '請輸入金額' : confirmLabel}
         </Button>
       }
     >
       <div className="space-y-2">
         <div>
-          <div className="flex justify-between text-lg font-bold">{above}</div>
+          {above && <div className="flex justify-between text-lg font-bold">{above}</div>}
           <p className="flex items-baseline justify-between">
             <span className="text-lg font-bold">{label}</span>
-            <span className="text-4xl leading-tight font-black tabular-nums">{money(amount ?? 0)}</span>
+            <span className="text-4xl leading-tight font-black tabular-nums">{format(amount ?? 0)}</span>
           </p>
-          {below(amount ?? 0)}
+          {below?.(amount ?? 0)}
         </div>
         <div className="flex gap-1.5">
           {steps.map((step) => (
