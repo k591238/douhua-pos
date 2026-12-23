@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ShiftNameDialog } from './components/ShiftNameDialog'
 import { soldBowls } from './lib/orders'
+import { HistoryPage } from './pages/HistoryPage'
 import { PosPage } from './pages/PosPage'
 import { SettlePage } from './pages/SettlePage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -76,7 +77,7 @@ export default function App() {
       <main className="min-h-0 flex-1 overflow-y-auto">
         {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} />}
         {tab === 'settle' && <SettlePage goPos={() => setTab('pos')} />}
-        {tab === 'history' && <ComingSoon text="訂單明細、作廢與銷量圖表會在 Phase 3 完成" />}
+        {tab === 'history' && <HistoryPage />}
         {tab === 'settings' && <SettingsPage />}
       </main>
 
@@ -100,8 +101,4 @@ export default function App() {
       {renaming && shift && <ShiftNameDialog name={shift.name} onClose={() => setRenaming(false)} />}
     </div>
   )
-}
-
-function ComingSoon({ text }: { text: string }) {
-  return <p className="p-6 text-center text-xl font-bold">{text}</p>
 }

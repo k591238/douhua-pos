@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BackupSettings } from '../components/BackupSettings'
 import { Button, Card, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
 import { money, parseRate } from '../lib/format'
 import { newId, updateSettings, useStore } from '../store'
@@ -11,6 +12,7 @@ export function SettingsPage() {
       <MenuSettings />
       <RateSettings />
       <CategorySettings />
+      <BackupSettings />
     </div>
   )
 }

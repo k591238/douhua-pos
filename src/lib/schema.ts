@@ -31,8 +31,8 @@ const feeRates = (v: unknown): FeeRates => ({
   ...(isObject(v) ? (v as Partial<FeeRates>) : {}),
 })
 
-const menuItem = (v: Raw) =>
-  ({ id: '', name: '未命名品項', price: 0, cost: 0, active: true, ...v }) as MenuItem
+const menuItem = (v: Raw, index: number) =>
+  ({ id: `legacy-${index + 1}`, name: '未命名品項', price: 0, cost: 0, active: true, ...v }) as MenuItem
 
 export function normalizeSettings(raw: unknown): Settings {
   if (!isObject(raw)) return DEFAULT_SETTINGS

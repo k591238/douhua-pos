@@ -35,10 +35,12 @@ const VERSION_KEY = 'douhua:schemaVersion'
 
 function load(): Persisted {
   const read = (key: keyof Persisted) => readJson<unknown>(localStorage, KEYS[key])
+  const shift = normalizeShift(read('shift'))
   return {
     settings: normalizeSettings(read('settings')),
-    shift: normalizeShift(read('shift')),
-    history: normalizeHistory(read('history')),
+    shift,
+    // 封存途中若 App 被關閉，同一場次可能兩邊都有，以進行中的為準
+    history: normalizeHistory(read('history')).filter((s) => s.id !== shift?.id),
     draft: normalizeDraft(read('draft')),
   }
 }
@@ -104,6 +106,30 @@ export function renameShift(name: string) {
   if (state.shift) update({ shift: { ...state.shift, name } })
 }
 
+/**
+ * 封存目前場次並清空點餐資料。先確定歷史紀錄寫入成功，才移除進行中的場次；
+ * 失敗時（例如儲存空間不足）完全不變更，回傳 null
+ */
+export function archiveShift(): Shift | null {
+  const { shift, settings, history } = state
+  if (!shift) return null
+  const closed: Shift = { ...shift, closedAt: Date.now(), feeRates: { ...settings.feeRates } }
+  const next = [...history, closed]
+  if (!writeJson(localStorage, KEYS.history, next)) return null
+  update({ history: next, shift: null, draft: EMPTY_DRAFT })
+  return closed
+}
+
+/** 復原封存。已開啟新場次時不可復原 */
+export function reopenShift(id: string) {
+  const closed = state.history.find((s) => s.id === id)
+  if (!closed || state.shift) return
+  update({
+    shift: { ...closed, closedAt: null, feeRates: null },
+    history: state.history.filter((s) => s.id !== id),
+  })
+}
+
 const patchShift = (patch: (s: Shift) => Partial<Shift>) => {
   if (state.shift) update({ shift: { ...state.shift, ...patch(state.shift) } })
 }
@@ -167,6 +193,13 @@ export const unserveOrder = (id: string) => patchOrder(id, () => ({ servedAt: nu
 export const voidOrder = (id: string) => patchOrder(id, () => ({ voidedAt: Date.now() }))
 
 export const unvoidOrder = (id: string) => patchOrder(id, () => ({ voidedAt: null }))
+
+/** 事後更正付款方式。收現金額不明，因此清空 */
+export const changePayment = (id: string, method: PaidMethod) =>
+  patchOrder(id, () => ({ payment: method, cashReceived: null }))
+
+/** 還原成先前的訂單內容，供「復原」使用 */
+export const restoreOrder = (order: Order) => patchOrder(order.id, () => order)
 
 export const collectPayment = (id: string, method: PaidMethod, received: number | null) =>
   patchOrder(id, () => ({

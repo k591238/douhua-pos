@@ -1,15 +1,19 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { CashCountDialog } from '../components/CashCountDialog'
+import { CloseShiftDialog } from '../components/CloseShiftDialog'
 import { ExpenseDialog } from '../components/ExpenseDialog'
+import { ExportButtons } from '../components/ExportButtons'
+import { Row, Summary } from '../components/Summary'
 import { Button, Card } from '../components/ui'
 import { diffLabel, money } from '../lib/format'
 import { settle, type Settlement } from '../lib/settlement'
 import { deleteExpense, saveExpense, setCashCount, useStore } from '../store'
 import { showToast } from '../toast'
-import type { Expense, FeeRates, Shift } from '../types'
+import type { Expense, Shift } from '../types'
 
 export function SettlePage({ goPos }: { goPos: () => void }) {
   const { shift, settings } = useStore()
+  const [closing, setClosing] = useState(false)
   const [counting, setCounting] = useState<'openingCash' | 'closingCash' | null>(null)
 
   if (!shift) {
@@ -47,8 +51,25 @@ export function SettlePage({ goPos }: { goPos: () => void }) {
           <CashCheck result={result} />
         </Card>
       </div>
-      <Summary result={result} rates={rates} />
+      <div className="space-y-4">
+        <Summary title="④ 今日結算" result={result} rates={rates} />
+        <Card title="⑤ 匯出與結束場次">
+          <ExportButtons shift={shift} rates={rates} />
+          <Button variant="danger" className="w-full" onClick={() => setClosing(true)}>
+            結束場次
+          </Button>
+        </Card>
+      </div>
 
+      {closing && (
+        <CloseShiftDialog
+          shift={shift}
+          rates={rates}
+          result={result}
+          onClose={() => setClosing(false)}
+          onDone={goPos}
+        />
+      )}
       {counting && (
         <CashCountDialog
           title={counting === 'openingCash' ? '開攤本金清點' : '收攤現金盤點'}
@@ -70,15 +91,6 @@ function CountRow({ counted, total, onClick }: { counted: boolean; total: number
       <Button variant={counted ? 'secondary' : 'primary'} className="shrink-0" onClick={onClick}>
         {counted ? '修改' : '開始清點'}
       </Button>
-    </div>
-  )
-}
-
-function Row({ label, value, strong = false }: { label: ReactNode; value: string; strong?: boolean }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-3 ${strong ? 'text-xl font-black' : 'text-lg font-bold'}`}>
-      <dt>{label}</dt>
-      <dd className="shrink-0 tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -148,51 +160,6 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
       {editing && (
         <ExpenseDialog expense={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />
       )}
-    </Card>
-  )
-}
-
-function Summary({ result, rates }: { result: Settlement; rates: FeeRates }) {
-  const { items, bowls, revenue, fees, cost, expenses, profit, unpaid, cash } = result
-  return (
-    <Card title="④ 今日結算">
-      {unpaid.count > 0 && (
-        <p className="rounded-xl bg-red-700 p-3 text-lg font-bold text-white">
-          還有 {unpaid.count} 筆未收款，共 {money(unpaid.total)}，尚未計入營收。
-        </p>
-      )}
-      <div className="rounded-xl bg-stone-900 p-4 text-white">
-        <p className="text-lg font-bold">今日預估淨利</p>
-        <p className={`text-4xl font-black ${profit < 0 ? 'text-red-300' : 'text-amber-300'}`}>{money(profit)}</p>
-        <p className="mt-1 font-bold">現金盤點：{cash.diff === null ? '還沒盤點' : diffLabel(cash.diff)}</p>
-      </div>
-
-      <details className="rounded-xl border-2 border-stone-400" open>
-        <summary className="flex min-h-14 cursor-pointer items-center justify-between px-3 text-xl font-black">
-          <span>總售出碗數</span>
-          <span>{bowls} 碗</span>
-        </summary>
-        <dl className="space-y-1 px-3 pb-3">
-          {items.length === 0 && <p className="text-lg">還沒有訂單</p>}
-          {items.map((i) => (
-            <Row key={i.key} label={i.name} value={`${i.qty} 碗`} />
-          ))}
-        </dl>
-      </details>
-
-      <dl className="space-y-1">
-        <Row label="現金" value={money(revenue.cash)} />
-        <Row label="LINE Pay" value={money(revenue.linepay)} />
-        <Row label="悠遊付" value={money(revenue.easywallet)} />
-        <Row label="帳面總營收" value={money(revenue.total)} strong />
-      </dl>
-      <dl className="space-y-1 border-t-2 border-stone-300 pt-3">
-        <Row label={`− LINE Pay 手續費（${rates.linepay}%）`} value={money(fees.linepay)} />
-        <Row label={`− 悠遊付手續費（${rates.easywallet}%）`} value={money(fees.easywallet)} />
-        <Row label="− 食材成本（含招待）" value={money(cost)} />
-        <Row label="− 雜支／固定成本" value={money(expenses)} />
-        <Row label="今日預估淨利" value={money(profit)} strong />
-      </dl>
     </Card>
   )
 }
