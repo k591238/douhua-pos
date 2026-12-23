@@ -1,34 +1,18 @@
 import { useState } from 'react'
-import { money, PAYMENT_LABEL } from '../lib/format'
-import { draftReady, draftTotals, pendingOrders } from '../lib/orders'
+import { money, orderLabel, PAYMENT_LABEL } from '../lib/format'
+import { discountAmount, draftReady, draftTotals } from '../lib/orders'
 import { setDraft, submitDraft, useStore } from '../store'
 import { showToast } from '../toast'
-import type { Discount, Draft } from '../types'
+import type { Draft } from '../types'
+import { DiscountDialog } from './DiscountDialog'
 import { PaymentPicker } from './PaymentPicker'
-import { Button, Choice, Dialog, Field, IntInput, Section, TextInput } from './ui'
-
-const TAGS = Array.from({ length: 30 }, (_, i) => String(i + 1))
-const QUICK_DISCOUNTS = [10, 20]
+import { Button, Dialog, Section, TextInput } from './ui'
 
 export function CheckoutDialog({ onClose }: { onClose: () => void }) {
-  const { draft, settings, shift } = useStore()
+  const { draft, settings } = useStore()
   const { items, count, sub, discount, total } = draftTotals(draft, settings.menu)
-  const [customDiscount, setCustomDiscount] = useState(
-    draft.discount.kind === 'amount' && !QUICK_DISCOUNTS.includes(draft.discount.amount),
-  )
+  const [editingDiscount, setEditingDiscount] = useState(false)
   const patch = (p: Partial<Draft>) => setDraft({ ...draft, ...p })
-  const tagsInUse = new Set(shift ? pendingOrders(shift).map((o) => o.tag) : [])
-  const tagConflict = draft.tag.trim() !== '' && tagsInUse.has(draft.tag.trim())
-
-  // 折讓改變會影響應收，先前選的收現金額不再有效
-  const setDiscount = (d: Discount, custom = false) => {
-    setCustomDiscount(custom)
-    patch({ discount: d, received: null })
-  }
-  const toggleAmount = (amount: number) =>
-    setDiscount(isAmount(amount) ? { kind: 'none' } : { kind: 'amount', amount })
-  const isAmount = (amount: number) =>
-    !customDiscount && draft.discount.kind === 'amount' && draft.discount.amount === amount
 
   const ready = draftReady(draft, settings.menu)
   const hint =
@@ -37,14 +21,13 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
   const confirm = () => {
     const order = submitDraft()
     if (!order) return
-    const label = order.tag ? `${order.tag} 號` : `單 #${order.seq}`
     const pay =
       order.payment === null
         ? '未收款'
         : order.cashReceived !== null && order.cashReceived > total
           ? `應找零 ${money(order.cashReceived - total)}`
           : PAYMENT_LABEL[order.payment]
-    showToast(`${label} 已成立・${pay}`)
+    showToast(`${orderLabel(order)} 已成立・${pay}`)
     onClose()
   }
 
@@ -65,9 +48,27 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
         </div>
       }
     >
-      <p className="mb-4 rounded-xl bg-stone-100 p-3 text-lg font-bold">
-        共 {count} 碗：{items.map((i) => `${i.name}×${i.qty}`).join('、')}
-      </p>
+      <div className="mb-4 flex items-center gap-2 rounded-xl bg-stone-100 p-2 pl-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-bold">
+            共 {count} 碗：{items.map((i) => `${i.name}×${i.qty}`).join('、')}
+          </p>
+          {draft.note.trim() && <p className="font-bold text-blue-800">備註：{draft.note}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={() => setEditingDiscount(true)}
+          className={`min-h-14 shrink-0 rounded-xl border-2 border-stone-500 px-3 font-bold ${
+            discount > 0 ? 'bg-amber-300' : 'bg-white active:bg-stone-200'
+          }`}
+        >
+          {draft.discount.kind === 'comp'
+            ? '全額招待'
+            : discount > 0
+              ? `${draft.discount.kind === 'percent' ? '八折' : '折讓'} -$${discount}`
+              : '折讓/招待'}
+        </button>
+      </div>
       <div className="grid gap-6 md:grid-cols-2">
         {/* 唯一必填的付款方式放最前面，手機不必捲動就能結帳 */}
         <div>
@@ -101,81 +102,32 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
             )}
           </Section>
         </div>
-        <div className="space-y-6">
-          <Section title="號碼牌（選填）">
-            <div className="grid grid-cols-6 gap-2">
-              {TAGS.map((t) => (
-                <Choice
-                  key={t}
-                  selected={draft.tag === t}
-                  disabled={tagsInUse.has(t)}
-                  aria-label={`${t} 號${tagsInUse.has(t) ? '（使用中）' : ''}`}
-                  className={`min-h-12! px-0! ${tagsInUse.has(t) ? 'line-through' : ''}`}
-                  onClick={() => patch({ tag: draft.tag === t ? '' : t })}
-                >
-                  {t}
-                </Choice>
-              ))}
-            </div>
+        <div>
+          <Section title="取餐標記 / 號碼（選填）">
             <TextInput
-              className="mt-2"
-              aria-label="手動輸入號碼牌"
-              placeholder="或手動輸入號碼"
-              maxLength={6}
+              aria-label="取餐標記或號碼"
+              placeholder="手寫號碼或特徵，如 12、隔壁攤"
+              maxLength={12}
               value={draft.tag}
               onChange={(tag) => patch({ tag })}
-            />
-            {tagConflict && (
-              <p className="mt-2 font-bold text-red-700">這個號碼牌還有訂單待取餐，請確認沒有重複。</p>
-            )}
-          </Section>
-          <Section title="折讓／招待">
-            <div className="grid grid-cols-2 gap-2">
-              {QUICK_DISCOUNTS.map((d) => (
-                <Choice key={d} selected={isAmount(d)} onClick={() => toggleAmount(d)}>
-                  -${d}
-                </Choice>
-              ))}
-              <Choice
-                selected={draft.discount.kind === 'comp'}
-                onClick={() => setDiscount({ kind: draft.discount.kind === 'comp' ? 'none' : 'comp' })}
-              >
-                全額招待 $0
-              </Choice>
-              <Choice
-                selected={customDiscount}
-                onClick={() => setDiscount({ kind: 'none' }, !customDiscount)}
-              >
-                自訂折讓
-              </Choice>
-            </div>
-            {customDiscount && (
-              <div className="mt-2">
-                <Field label={`折讓金額（最多 ${money(sub)}）`}>
-                  <IntInput
-                    placeholder="例如 15"
-                    value={draft.discount.kind === 'amount' ? draft.discount.amount : null}
-                    onChange={(v) =>
-                      setDiscount(
-                        v === null ? { kind: 'none' } : { kind: 'amount', amount: Math.min(v, sub) },
-                        true,
-                      )
-                    }
-                  />
-                </Field>
-              </div>
-            )}
-            <TextInput
-              className="mt-2"
-              aria-label="備註"
-              placeholder="備註（選填），例如：熟客、隔壁攤主"
-              maxLength={50}
-              value={draft.note}
-              onChange={(note) => patch({ note })}
             />
           </Section>
         </div>
       </div>
+      {editingDiscount && (
+        <DiscountDialog
+          subtotal={sub}
+          initial={draft.discount}
+          initialNote={draft.note}
+          onConfirm={(next, note) => {
+            // 應收金額改變時，先前選的收現金額不再有效
+            const changed = discountAmount(next, sub) !== discount
+            patch({ discount: next, note, received: changed ? null : draft.received })
+            setEditingDiscount(false)
+          }}
+          onClose={() => setEditingDiscount(false)}
+        />
+      )}
     </Dialog>
   )
 }

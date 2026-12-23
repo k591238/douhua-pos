@@ -8,11 +8,17 @@ export const bowls = (items: Pick<OrderItem, 'qty'>[]) => items.reduce((sum, i) 
 /** 折讓不可超過小計，實收不會變負數 */
 export function discountAmount(discount: Discount, sub: number): number {
   if (discount.kind === 'comp') return sub
+  // 打折後的實收四捨五入到整數元
+  if (discount.kind === 'percent') return sub - Math.round((sub * discount.pay) / 100)
   if (discount.kind === 'amount') return Math.min(Math.max(discount.amount, 0), sub)
   return 0
 }
 
 export const orderTotal = (o: Pick<Order, 'items' | 'discount'>) => subtotal(o.items) - o.discount
+
+/** 應找零；非現金、未輸入收現金額或剛好時為 0 */
+export const changeDue = (o: Pick<Order, 'items' | 'discount' | 'payment' | 'cashReceived'>) =>
+  o.payment === 'cash' && o.cashReceived !== null ? Math.max(0, o.cashReceived - orderTotal(o)) : 0
 
 /** 今日已售碗數：含招待，不含作廢 */
 export const soldBowls = (shift: Pick<Shift, 'orders'>) =>

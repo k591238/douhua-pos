@@ -2,15 +2,18 @@ import { useState } from 'react'
 import { CheckoutDialog } from '../components/CheckoutDialog'
 import { CollectDialog, PendingList, type CollectTarget } from '../components/PendingList'
 import { Button, Field, TextInput } from '../components/ui'
+import { VoidDialog } from '../components/VoidDialog'
 import { money, orderLabel } from '../lib/format'
 import { draftTotals, pendingOrders } from '../lib/orders'
-import { changeQty, EMPTY_DRAFT, openShift, setDraft, useStore } from '../store'
+import { EMPTY_DRAFT } from '../lib/schema'
+import { changeQty, openShift, setDraft, useStore } from '../store'
 import { showToast } from '../toast'
 import type { Order } from '../types'
 
 export function PosPage({ goSettings }: { goSettings: () => void }) {
   const { shift, settings, draft } = useStore()
   const [checkout, setCheckout] = useState(false)
+  const [voiding, setVoiding] = useState<Order | null>(null)
   const [collect, setCollect] = useState<CollectTarget | null>(null)
 
   if (!shift) return <OpenShift />
@@ -76,7 +79,7 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
 
   return (
     <div className="flex h-full flex-col md:grid md:grid-cols-[minmax(0,1fr)_minmax(20rem,2fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <PendingStrip orders={pending} onCollect={setCollect} />
+      <PendingStrip orders={pending} onCollect={setCollect} onVoid={setVoiding} />
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -112,18 +115,27 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
         {checkoutButton}
         <section>
           <h2 className="mb-2 text-xl font-black">待取餐（{pending.length}）</h2>
-          <PendingList orders={pending} onCollect={setCollect} />
+          <PendingList orders={pending} onCollect={setCollect} onVoid={setVoiding} />
         </section>
       </aside>
 
       {checkout && <CheckoutDialog onClose={() => setCheckout(false)} />}
       {collect && <CollectDialog target={collect} onClose={() => setCollect(null)} />}
+      {voiding && <VoidDialog order={voiding} onClose={() => setVoiding(null)} />}
     </div>
   )
 }
 
 /** 手機版：常駐在點餐頁上方，可折疊 */
-function PendingStrip({ orders, onCollect }: { orders: Order[]; onCollect: (t: CollectTarget) => void }) {
+function PendingStrip({
+  orders,
+  onCollect,
+  onVoid,
+}: {
+  orders: Order[]
+  onCollect: (t: CollectTarget) => void
+  onVoid: (o: Order) => void
+}) {
   const [open, setOpen] = useState(false)
   const unpaid = orders.filter((o) => o.payment === null).length
   return (
@@ -143,7 +155,7 @@ function PendingStrip({ orders, onCollect }: { orders: Order[]; onCollect: (t: C
       </button>
       {open && (
         <div className="max-h-[45dvh] overflow-y-auto overscroll-contain px-3 pb-3">
-          <PendingList orders={orders} onCollect={onCollect} />
+          <PendingList orders={orders} onCollect={onCollect} onVoid={onVoid} />
         </div>
       )}
     </div>

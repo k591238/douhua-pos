@@ -1,6 +1,32 @@
+# 相依套件與建置產物
 node_modules
 dist
-*.local
-*.log
-.DS_Store
+coverage
+
+# 環境變數與金鑰
+.env*
+*.pem
+*.key
+
+# 匯出的帳務資料與設定備份，避免誤傳到公開倉庫
+*.csv
+*.xlsx
+douhua-backup*.json
+
+# 個人設定
 .claude/settings.local.json
+*.local
+
+# 系統與編輯器暫存
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.swp
+~$*
+
+# 內部規格與開發紀錄，只留在本機
+/SPEC.md
+/CLAUDE.md
+/private/

@@ -3,7 +3,7 @@ import { Button, Choice, Dialog, Field, IntInput, TextInput } from '../component
 import { money, parseRate } from '../lib/format'
 import { newId, updateSettings, useStore } from '../store'
 import { showToast } from '../toast'
-import { LOW_CASH_DENOMINATIONS, type FeeRates, type MenuItem } from '../types'
+import type { MenuItem } from '../types'
 
 export function SettingsPage() {
   return (
@@ -11,7 +11,6 @@ export function SettingsPage() {
       <MenuSettings />
       <RateSettings />
       <CategorySettings />
-      <LowCashSettings />
     </div>
   )
 }
@@ -135,38 +134,59 @@ function ItemDialog({ item, onClose }: { item: MenuItem | null; onClose: () => v
 }
 
 function RateSettings() {
+  const { feeRates } = useStore().settings
+  const [editing, setEditing] = useState(false)
+  if (editing) return <RateForm onDone={() => setEditing(false)} />
   return (
     <Card title="支付手續費率">
-      <div className="grid grid-cols-2 gap-3">
-        <RateInput label="LINE Pay（%）" field="linepay" />
-        <RateInput label="悠遊付（%）" field="easywallet" />
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-lg font-bold">
+          <span className="whitespace-nowrap">LINE Pay {feeRates.linepay}%</span> ·{' '}
+          <span className="whitespace-nowrap">悠遊付 {feeRates.easywallet}%</span>
+        </p>
+        <Button className="shrink-0" aria-label="編輯支付手續費率" onClick={() => setEditing(true)}>
+          編輯
+        </Button>
       </div>
     </Card>
   )
 }
 
-function RateInput({ label, field }: { label: string; field: keyof FeeRates }) {
+function RateForm({ onDone }: { onDone: () => void }) {
   const { feeRates } = useStore().settings
-  // 編輯中的文字；null 代表沒有在編輯，直接顯示已儲存的值
-  const [text, setText] = useState<string | null>(null)
-  const invalid = text !== null && parseRate(text) === null
+  const [linepayText, setLinepay] = useState(String(feeRates.linepay))
+  const [easywalletText, setEasywallet] = useState(String(feeRates.easywallet))
+  const linepay = parseRate(linepayText)
+  const easywallet = parseRate(easywalletText)
+  const valid = linepay !== null && easywallet !== null
+
   return (
-    <div>
-      <Field label={label}>
-        <TextInput
-          inputMode="decimal"
-          aria-invalid={invalid}
-          value={text ?? String(feeRates[field])}
-          onChange={(v) => {
-            setText(v)
-            const rate = parseRate(v)
-            if (rate !== null) updateSettings({ feeRates: { ...feeRates, [field]: rate } })
+    <Card title="支付手續費率">
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="LINE Pay（%）">
+          <TextInput inputMode="decimal" value={linepayText} onChange={setLinepay} />
+        </Field>
+        <Field label="悠遊付（%）">
+          <TextInput inputMode="decimal" value={easywalletText} onChange={setEasywallet} />
+        </Field>
+      </div>
+      {!valid && <p className="font-bold text-red-700">費率請輸入 0～100，最多兩位小數</p>}
+      <div className="grid grid-cols-2 gap-3">
+        <Button onClick={onDone}>取消</Button>
+        <Button
+          variant="primary"
+          disabled={!valid}
+          onClick={() => {
+            if (!valid) return
+            updateSettings({ feeRates: { linepay, easywallet } })
+            showToast('手續費率已儲存')
+            onDone()
           }}
-          onBlur={() => setText(null)}
-        />
-      </Field>
-      {invalid && <p className="mt-1 font-bold text-red-700">請輸入 0～100，最多兩位小數</p>}
-    </div>
+        >
+          儲存
+        </Button>
+      </div>
+    </Card>
   )
 }
 
@@ -177,12 +197,26 @@ function CategorySettings() {
   const duplicate = expenseCategories.includes(trimmed)
 
   const remove = (category: string) => {
+    const index = expenseCategories.indexOf(category)
     updateSettings({ expenseCategories: expenseCategories.filter((c) => c !== category) })
-    showToast(`已刪除「${category}」`, () => updateSettings({ expenseCategories }))
+    // 放回原位，並保留這段期間新增的類別
+    showToast(`已刪除「${category}」`, () =>
+      updateSettings((s) =>
+        s.expenseCategories.includes(category)
+          ? {}
+          : {
+              expenseCategories: [
+                ...s.expenseCategories.slice(0, index),
+                category,
+                ...s.expenseCategories.slice(index),
+              ],
+            },
+      ),
+    )
   }
 
   return (
-    <Card title="雜支類別" hint="點類別即可刪除。">
+    <Card title="雜支類別" hint="點類別即可刪除，刪除後 7 秒內可按上方的「復原」。">
       <div className="flex flex-wrap gap-2">
         {expenseCategories.map((c) => (
           <Choice key={c} selected={false} className="px-4!" aria-label={`刪除 ${c}`} onClick={() => remove(c)}>
@@ -211,25 +245,6 @@ function CategorySettings() {
         </Button>
       </form>
       {duplicate && <p className="font-bold text-red-700">已經有這個類別了</p>}
-    </Card>
-  )
-}
-
-function LowCashSettings() {
-  const { lowCash } = useStore().settings
-  return (
-    <Card title="零錢警戒線" hint="開攤清點時，數量低於這裡就會提醒補零錢。">
-      <div className="grid grid-cols-3 gap-3">
-        {LOW_CASH_DENOMINATIONS.map((d) => (
-          <Field key={d} label={`${d} 元（${d === 100 ? '張' : '個'}）`}>
-            <IntInput
-              value={lowCash[d]}
-              onFocus={(e) => e.target.select()}
-              onChange={(v) => updateSettings({ lowCash: { ...lowCash, [d]: v ?? 0 } })}
-            />
-          </Field>
-        ))}
-      </div>
     </Card>
   )
 }

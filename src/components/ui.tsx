@@ -117,10 +117,14 @@ export function Dialog({
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
+        // 內層視窗（數字盤）的事件不可連帶關閉外層
+        if (e.target !== e.currentTarget) return
         e.preventDefault()
         onClose()
       }}
-      onClose={onClose}
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
       className={`m-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-stone-950 backdrop:bg-black/60 md:w-[calc(100%-2rem)] ${
         wide ? 'md:max-w-5xl' : 'md:max-w-lg'
       } max-md:mb-0`}

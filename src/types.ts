@@ -24,7 +24,7 @@ export interface Order {
   /** 場次內流水號 */
   seq: number
   createdAt: number
-  /** 號碼牌，未使用為空字串 */
+  /** 取餐標記／號碼（自由文字），未填為空字串 */
   tag: string
   items: OrderItem[]
   /** 折讓金額；全額招待時等於小計 */
@@ -69,17 +69,18 @@ export interface Shift {
   feeRates: FeeRates | null
 }
 
-export const LOW_CASH_DENOMINATIONS = [100, 50, 10] as const
-export type LowCashDenomination = (typeof LOW_CASH_DENOMINATIONS)[number]
-
 export interface Settings {
   menu: MenuItem[]
   feeRates: FeeRates
   expenseCategories: string[]
-  lowCash: Record<LowCashDenomination, number>
 }
 
-export type Discount = { kind: 'none' } | { kind: 'amount'; amount: number } | { kind: 'comp' }
+export type Discount =
+  | { kind: 'none' }
+  | { kind: 'amount'; amount: number }
+  /** pay = 實付百分比，80 代表打八折 */
+  | { kind: 'percent'; pay: number }
+  | { kind: 'comp' }
 
 /** 尚未成立的訂單。會存檔，切換分頁或 App 被系統關閉都不會遺失 */
 export interface Draft {

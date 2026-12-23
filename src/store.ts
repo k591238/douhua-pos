@@ -1,5 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import { buildOrder } from './lib/orders'
+import {
+  EMPTY_DRAFT,
+  normalizeDraft,
+  normalizeHistory,
+  normalizeSettings,
+  normalizeShift,
+  SCHEMA_VERSION,
+} from './lib/schema'
 import { readJson, writeJson } from './lib/storage'
 import type { Draft, Order, PaidMethod, Settings, Shift } from './types'
 
@@ -23,33 +31,21 @@ const KEYS: Record<keyof Persisted, string> = {
 }
 const SLICES = Object.keys(KEYS) as (keyof Persisted)[]
 
-const DEFAULT_SETTINGS: Settings = {
-  menu: [],
-  feeRates: { linepay: 3, easywallet: 2 },
-  expenseCategories: ['攤位費', '工資', '停車費', '冰塊/耗材', '雜支'],
-  lowCash: { 100: 10, 50: 10, 10: 20 },
-}
-
-export const EMPTY_DRAFT: Draft = {
-  lines: [],
-  tag: '',
-  discount: { kind: 'none' },
-  note: '',
-  payment: null,
-  unpaid: false,
-  received: null,
-}
+const VERSION_KEY = 'douhua:schemaVersion'
 
 function load(): Persisted {
+  const read = (key: keyof Persisted) => readJson<unknown>(localStorage, KEYS[key])
   return {
-    settings: { ...DEFAULT_SETTINGS, ...readJson<Settings>(localStorage, KEYS.settings) },
-    shift: readJson<Shift>(localStorage, KEYS.shift),
-    history: readJson<Shift[]>(localStorage, KEYS.history) ?? [],
-    draft: { ...EMPTY_DRAFT, ...readJson<Draft>(localStorage, KEYS.draft) },
+    settings: normalizeSettings(read('settings')),
+    shift: normalizeShift(read('shift')),
+    history: normalizeHistory(read('history')),
+    draft: normalizeDraft(read('draft')),
   }
 }
 
 let state: State = { ...load(), saveFailed: false }
+// 供未來改版判斷是否需要轉換；第一版沒有寫入版本號，等同版本 1
+if (localStorage.getItem(VERSION_KEY) === null) writeJson(localStorage, VERSION_KEY, SCHEMA_VERSION)
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
@@ -82,8 +78,10 @@ export const useStore = () =>
 // 不用 crypto.randomUUID：以區網 http 在手機測試時不是安全環境，該函式不存在
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
 
-export const updateSettings = (patch: Partial<Settings>) =>
-  update({ settings: { ...state.settings, ...patch } })
+export const updateSettings = (patch: Partial<Settings> | ((s: Settings) => Partial<Settings>)) =>
+  update({
+    settings: { ...state.settings, ...(typeof patch === 'function' ? patch(state.settings) : patch) },
+  })
 
 export function openShift(name: string) {
   if (state.shift) return
@@ -145,6 +143,11 @@ export const serveOrder = (id: string) =>
   patchOrder(id, (o) => (o.payment === null ? {} : { servedAt: Date.now() }))
 
 export const unserveOrder = (id: string) => patchOrder(id, () => ({ servedAt: null }))
+
+/** 作廢：保留紀錄，但不計入碗數、營收與成本 */
+export const voidOrder = (id: string) => patchOrder(id, () => ({ voidedAt: Date.now() }))
+
+export const unvoidOrder = (id: string) => patchOrder(id, () => ({ voidedAt: null }))
 
 export const collectPayment = (id: string, method: PaidMethod, received: number | null) =>
   patchOrder(id, () => ({

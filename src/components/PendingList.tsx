@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { elapsed, money, orderLabel } from '../lib/format'
-import { orderTotal, paymentReady } from '../lib/orders'
+import { elapsed, money, orderLabel, PAYMENT_LABEL } from '../lib/format'
+import { changeDue, orderTotal, paymentReady } from '../lib/orders'
 import { collectPayment, serveOrder, unserveOrder } from '../store'
 import { showToast } from '../toast'
 import type { Order, PaidMethod } from '../types'
@@ -21,9 +21,11 @@ function serve(order: Order) {
 export function PendingList({
   orders,
   onCollect,
+  onVoid,
 }: {
   orders: Order[]
   onCollect: (t: CollectTarget) => void
+  onVoid: (o: Order) => void
 }) {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -39,21 +41,30 @@ export function PendingList({
           key={o.id}
           className={`rounded-xl border-2 bg-white p-3 ${o.payment === null ? 'border-red-700' : 'border-stone-400'}`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-2xl font-black">{orderLabel(o)}</span>
-            <span className="font-bold">{elapsed(o.createdAt, now)}</span>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              {o.tag && <p className="text-4xl leading-tight font-black break-words">{o.tag}</p>}
+              <p className="text-xl font-bold">{o.items.map((i) => `${i.name}×${i.qty}`).join('、')}</p>
+            </div>
+            <div className="shrink-0 text-right text-stone-700">
+              <p>單 #{o.seq}</p>
+              <p className="font-bold text-stone-950">{elapsed(o.createdAt, now)}</p>
+            </div>
           </div>
-          <p className="text-lg font-bold">{o.items.map((i) => `${i.name}×${i.qty}`).join('、')}</p>
+          {o.payment !== null && <PaymentLine order={o} />}
           {o.note && <p className="font-bold text-blue-800">備註：{o.note}</p>}
           <div className="mt-2 flex gap-2">
+            <Button className="shrink-0 px-3!" aria-label={`作廢 ${orderLabel(o)}`} onClick={() => onVoid(o)}>
+              作廢
+            </Button>
             {o.payment === null && (
-              <Button variant="danger" className="flex-1" onClick={() => onCollect({ order: o, serve: false })}>
+              <Button variant="danger" className="flex-1 px-1!" onClick={() => onCollect({ order: o, serve: false })}>
                 未收款 {money(orderTotal(o))}
               </Button>
             )}
             <Button
               variant="primary"
-              className="flex-1"
+              className="flex-1 px-1!"
               onClick={() => (o.payment === null ? onCollect({ order: o, serve: true }) : serve(o))}
             >
               完成出餐
@@ -62,6 +73,24 @@ export function PendingList({
         </li>
       ))}
     </ul>
+  )
+}
+
+function PaymentLine({ order }: { order: Order }) {
+  const change = changeDue(order)
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-bold">
+      <span>
+        {PAYMENT_LABEL[order.payment!]}
+        {order.payment !== 'comp' && ` ${money(orderTotal(order))}`}
+      </span>
+      {change > 0 && (
+        <span className="flex gap-1.5">
+          <span className="rounded-lg bg-emerald-200 px-2">收 {money(order.cashReceived!)}</span>
+          <span className="rounded-lg bg-amber-300 px-2">找 {money(change)}</span>
+        </span>
+      )}
+    </p>
   )
 }
 

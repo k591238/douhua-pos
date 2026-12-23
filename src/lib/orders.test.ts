@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft, MenuItem } from '../types'
 import { parseIntInput, parseRate } from './format'
-import { buildOrder, discountAmount, orderTotal, paymentReady, pendingOrders, soldBowls } from './orders'
+import { buildOrder, changeDue, discountAmount, orderTotal, paymentReady, pendingOrders, soldBowls } from './orders'
 import { readJson, writeJson } from './storage'
 
 const menu: MenuItem[] = [
@@ -30,6 +30,23 @@ describe('折讓', () => {
     expect(discountAmount({ kind: 'amount', amount: 999 }, 260)).toBe(260)
     expect(discountAmount({ kind: 'amount', amount: -5 }, 260)).toBe(0)
     expect(discountAmount({ kind: 'comp' }, 260)).toBe(260)
+  })
+})
+
+describe('打折', () => {
+  const eighty = { kind: 'percent', pay: 80 } as const
+  it('打八折，實收四捨五入到整數元', () => {
+    expect(discountAmount(eighty, 200)).toBe(40)
+    expect(200 - discountAmount(eighty, 200)).toBe(160)
+    expect(99 - discountAmount(eighty, 99)).toBe(79) // 79.2
+    expect(98 - discountAmount(eighty, 98)).toBe(78) // 78.4
+    expect(97 - discountAmount(eighty, 97)).toBe(78) // 77.6
+    expect(discountAmount(eighty, 0)).toBe(0)
+  })
+  it('訂單記錄實際折讓金額', () => {
+    const o = buildOrder(draft({ discount: eighty }), menu, meta)!
+    expect(o).toMatchObject({ discount: 52, payment: 'cash' })
+    expect(orderTotal(o)).toBe(208)
   })
 })
 
@@ -64,6 +81,17 @@ describe('成立訂單', () => {
     expect(buildOrder(draft({ payment: null }), menu, meta)).toBeNull()
     expect(buildOrder(draft({ received: 100 }), menu, meta)).toBeNull()
   })
+})
+
+it('待取餐顯示的找零：以折讓後實收計算，非現金與未輸入為 0', () => {
+  const change = (p: Partial<Draft>) => changeDue(buildOrder(draft(p), menu, meta)!)
+  expect(change({ received: 500 })).toBe(240)
+  expect(change({ received: 500, discount: { kind: 'amount', amount: 20 } })).toBe(260)
+  expect(change({ received: 260 })).toBe(0)
+  expect(change({ received: null })).toBe(0)
+  expect(change({ payment: 'linepay' })).toBe(0)
+  expect(change({ unpaid: true })).toBe(0)
+  expect(change({ discount: { kind: 'comp' } })).toBe(0)
 })
 
 it('收現金額必須足夠，未輸入則視為剛好', () => {

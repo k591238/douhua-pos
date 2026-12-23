@@ -9,7 +9,8 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   comp: '招待',
 }
 
-export const orderLabel = (o: Pick<Order, 'tag' | 'seq'>) => (o.tag ? `${o.tag} 號` : `單 #${o.seq}`)
+/** 有取餐標記就用標記，否則用內部流水號 */
+export const orderLabel = (o: Pick<Order, 'tag' | 'seq'>) => o.tag || `單 #${o.seq}`
 
 export function elapsed(from: number, now: number) {
   const min = Math.max(0, Math.floor((now - from) / 60_000))
