@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { ShiftNameDialog } from './components/ShiftNameDialog'
+import { soldBowls } from './lib/orders'
+import { PosPage } from './pages/PosPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { useStore } from './store'
+import { hideToast, useToast } from './toast'
+
+const TABS = [
+  { id: 'pos', icon: '🍮', label: '點餐' },
+  { id: 'settle', icon: '💰', label: '結算' },
+  { id: 'history', icon: '📒', label: '紀錄' },
+  { id: 'settings', icon: '⚙️', label: '設定' },
+] as const
+type Tab = (typeof TABS)[number]['id']
+
+export default function App() {
+  const { shift, saveFailed } = useStore()
+  const toast = useToast()
+  const [tab, setTab] = useState<Tab>('pos')
+  const [renaming, setRenaming] = useState(false)
+
+  return (
+    <div className="relative flex h-dvh flex-col">
+      <header className="flex min-h-16 items-center justify-between gap-3 bg-stone-900 px-3 pt-[env(safe-area-inset-top)] text-white">
+        {shift ? (
+          <>
+            <button
+              type="button"
+              aria-label={`場次 ${shift.name}，點擊修改名稱`}
+              className="min-h-14 min-w-0 flex-1 truncate text-left text-xl font-black"
+              onClick={() => setRenaming(true)}
+            >
+              {shift.name} ✎
+            </button>
+            <p className="shrink-0 text-lg font-bold">
+              已售 <span className="text-2xl font-black text-amber-300">{soldBowls(shift)}</span> 碗
+            </p>
+          </>
+        ) : (
+          <p className="text-xl font-black">尚未開啟場次</p>
+        )}
+      </header>
+
+      {toast && (
+        <div
+          role="status"
+          className="absolute inset-x-0 top-0 z-10 flex min-h-16 items-center gap-2 bg-emerald-800 px-3 pt-[env(safe-area-inset-top)] text-white"
+        >
+          <p className="min-w-0 flex-1 text-xl font-black">{toast.text}</p>
+          {toast.undo && (
+            <button
+              type="button"
+              className="min-h-14 rounded-xl bg-white px-4 text-lg font-bold text-stone-950"
+              onClick={() => {
+                toast.undo?.()
+                hideToast()
+              }}
+            >
+              復原
+            </button>
+          )}
+          <button type="button" aria-label="關閉提示" className="min-h-14 min-w-14 text-xl font-bold" onClick={hideToast}>
+            ✕
+          </button>
+        </div>
+      )}
+
+      {saveFailed && (
+        <p role="alert" className="bg-red-700 p-3 text-lg font-bold text-white">
+          資料無法存檔！請勿關閉或重新整理此頁，並先用紙筆記錄訂單。可能是儲存空間已滿，或瀏覽器在無痕模式。
+        </p>
+      )}
+
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} />}
+        {tab === 'settle' && <ComingSoon text="開攤本金、收攤盤點與結算會在 Phase 2 完成" />}
+        {tab === 'history' && <ComingSoon text="訂單明細、作廢與銷量圖表會在 Phase 3 完成" />}
+        {tab === 'settings' && <SettingsPage />}
+      </main>
+
+      <nav className="grid grid-cols-4 border-t-2 border-stone-400 bg-white pb-[env(safe-area-inset-bottom)]">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-current={tab === t.id ? 'page' : undefined}
+            onClick={() => setTab(t.id)}
+            className={`min-h-16 text-lg font-black ${tab === t.id ? 'bg-stone-900 text-white' : 'text-stone-950'}`}
+          >
+            <span aria-hidden className="block text-xl leading-tight">
+              {t.icon}
+            </span>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {renaming && shift && <ShiftNameDialog name={shift.name} onClose={() => setRenaming(false)} />}
+    </div>
+  )
+}
+
+function ComingSoon({ text }: { text: string }) {
+  return <p className="p-6 text-center text-xl font-bold">{text}</p>
+}

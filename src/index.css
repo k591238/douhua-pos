@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-stone-100 text-stone-950;
+    font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+    overscroll-behavior: none;
+  }
+  button {
+    @apply cursor-pointer select-none;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
+  /* iOS Safari：小於 16px 的欄位聚焦時會自動放大畫面 */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem) !important;
+  }
+  :focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+}
