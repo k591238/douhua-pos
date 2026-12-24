@@ -10,10 +10,12 @@ export interface ScreenInfo {
 }
 
 /**
- * iOS 主畫面 App 回報的高度有時會少掉「時間／瀏海列」，底部因此空一截。
- * 只有短少的高度正好等於該列時才補上；其他情況（鍵盤、分割視窗、Android）一律不動
+ * iOS 主畫面 App 剛開啟時，回報的高度可能少掉「時間／瀏海列」，之後又自行恢復且不一定通知。
+ * 因此不補差額，而是全螢幕時直接採用螢幕高度，前後兩種回報值結果都相同。
+ * 其他情況（鍵盤、分割視窗、Android、Safari 分頁）回傳 null，使用瀏覽器預設高度
  */
-export function viewportGap({ standalone, screenHeight, innerHeight, safeTop }: ScreenInfo): number {
-  const gap = screenHeight - innerHeight
-  return standalone && safeTop > 0 && Math.abs(gap - safeTop) <= 4 ? gap : 0
+export function fullScreenHeight({ standalone, screenHeight, innerHeight, safeTop }: ScreenInfo): number | null {
+  const missing = screenHeight - innerHeight
+  const near = (n: number) => Math.abs(missing - n) <= 4
+  return standalone && safeTop > 0 && (near(0) || near(safeTop)) ? screenHeight : null
 }

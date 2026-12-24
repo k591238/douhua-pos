@@ -1,7 +1,7 @@
 import { isIos } from './lib/files'
-import { viewportGap } from './lib/viewport'
+import { fullScreenHeight } from './lib/viewport'
 
-/** 量測並持續更新 --viewport-gap，供版面補足 iPhone 底部空白 */
+/** 量測並持續更新 --app-height，讓版面在 iPhone 主畫面 App 剛好等於螢幕高度 */
 export function watchViewport() {
   if (!isIos()) return
   const probe = document.createElement('div')
@@ -13,13 +13,15 @@ export function watchViewport() {
     if (document.activeElement?.matches('input, textarea, select')) return
     const portrait = window.innerHeight >= window.innerWidth
     const sides = [screen.width, screen.height]
-    const gap = viewportGap({
+    const height = fullScreenHeight({
       standalone: window.matchMedia('(display-mode: standalone)').matches,
       screenHeight: portrait ? Math.max(...sides) : Math.min(...sides),
       innerHeight: window.innerHeight,
       safeTop: probe.offsetHeight,
     })
-    document.documentElement.style.setProperty('--viewport-gap', `${gap}px`)
+    const { style } = document.documentElement
+    if (height === null) style.removeProperty('--app-height')
+    else style.setProperty('--app-height', `${height}px`)
   }
 
   update()
