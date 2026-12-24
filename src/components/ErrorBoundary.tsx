@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { message:
           重新開啟
         </Button>
         <p className="text-lg">如果又回到這個畫面，請先匯出資料保存，再把下面的訊息截圖回報。不要刪除 App。</p>
-        <Button onClick={() => saveFile('douhua-backup-rescue.json', exportRaw(localStorage), 'application/json')}>
+        <Button variant="export" onClick={() => saveFile('douhua-backup-rescue.json', exportRaw(localStorage), 'application/json')}>
           匯出全部資料
         </Button>
         <p className="rounded-xl bg-surface p-3 break-words">{this.state.message}</p>

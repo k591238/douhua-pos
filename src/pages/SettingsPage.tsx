@@ -61,10 +61,11 @@ function MenuSettings() {
               <Button aria-label={`${m.name} 下移`} disabled={i === menu.length - 1} onClick={() => move(i, 1)}>
                 <ChevronIcon className="mx-auto size-5" />
               </Button>
-              <Button className="px-1!" aria-label={`編輯 ${m.name}`} onClick={() => setEditing(m)}>
+              <Button variant="edit" className="px-1!" aria-label={`編輯 ${m.name}`} onClick={() => setEditing(m)}>
                 編輯
               </Button>
               <Button
+                variant={m.active ? 'pause' : 'add'}
                 className="px-1!"
                 aria-label={`${m.active ? '下架' : '上架'} ${m.name}`}
                 onClick={() => toggle(m.id)}
@@ -75,7 +76,7 @@ function MenuSettings() {
           </li>
         ))}
       </ul>
-      <Button variant="primary" className="w-full" onClick={() => setEditing('new')}>
+      <Button variant="add" className="w-full" onClick={() => setEditing('new')}>
         ＋ 新增品項
       </Button>
       {editing && <ItemDialog item={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
@@ -145,7 +146,7 @@ function RateSettings() {
           <span className="whitespace-nowrap">LINE Pay {feeRates.linepay}%</span> ·{' '}
           <span className="whitespace-nowrap">悠遊付 {feeRates.easywallet}%</span>
         </p>
-        <Button className="shrink-0" aria-label="編輯支付手續費率" onClick={() => setEditing(true)}>
+        <Button variant="edit" className="shrink-0" aria-label="編輯支付手續費率" onClick={() => setEditing(true)}>
           編輯
         </Button>
       </div>
@@ -224,7 +225,7 @@ function CategorySettings() {
           <Choice key={c} selected={false} className="px-4!" aria-label={`刪除 ${c}`} onClick={() => remove(c)}>
             <span className="flex items-center gap-2">
               {c}
-              <CloseIcon className="size-4" />
+              <CloseIcon className="size-4 text-danger" />
             </span>
           </Choice>
         ))}
@@ -245,7 +246,7 @@ function CategorySettings() {
           value={name}
           onChange={setName}
         />
-        <Button type="submit" variant="primary" className="shrink-0" disabled={!trimmed || duplicate}>
+        <Button type="submit" variant="add" className="shrink-0" disabled={!trimmed || duplicate}>
           新增
         </Button>
       </form>

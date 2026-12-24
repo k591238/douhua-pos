@@ -12,6 +12,7 @@ export function ShiftManage({ shift, rates }: { shift: Shift; rates: FeeRates })
   return (
     <Card title="管理這個場次">
       <Button
+        variant="edit"
         className="w-full"
         disabled={current !== null}
         onClick={() => {
@@ -22,7 +23,7 @@ export function ShiftManage({ shift, rates }: { shift: Shift; rates: FeeRates })
         重新開啟（補盤點或更正）
       </Button>
       {current && <p>要先結束進行中的「{current.name}」，才能重新開啟這個場次。</p>}
-      <Button className="w-full" onClick={() => setDeleting(true)}>
+      <Button variant="remove" className="w-full" onClick={() => setDeleting(true)}>
         刪除這個場次
       </Button>
       {deleting && (

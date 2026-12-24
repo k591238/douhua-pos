@@ -3,14 +3,22 @@ import { parseIntInput } from '../lib/format'
 import { CheckIcon } from './icons'
 
 const VARIANTS = {
-  /** 每頁最重要的一個動作 */
+  /** 確認、儲存、完成等往下一步的動作 */
   primary: 'bg-primary text-on-primary active:bg-primary-press font-black',
-  /** 次要動作 */
-  accent: 'bg-accent text-on-accent font-bold active:bg-accent-press',
+  /** 關閉、取消、上下移等一般動作 */
   secondary: 'bg-tonal text-ink font-bold active:bg-press',
   /** 重要但不是錯誤，例如結束場次 */
   strong: 'bg-strong text-on-strong active:bg-strong-press font-black',
+  /** 刪除類的最後確認，以及未收款 */
   danger: 'bg-danger text-on-danger active:bg-danger-press font-black',
+  /* 以下依功能分色，顏色意義見 index.css */
+  edit: 'bg-act-edit text-ink font-bold enabled:active:brightness-85',
+  add: 'bg-act-add text-ink font-bold enabled:active:brightness-85',
+  export: 'bg-act-export text-ink font-black enabled:active:brightness-85',
+  exportSoft: 'bg-act-export-soft text-ink font-bold enabled:active:brightness-85',
+  import: 'bg-act-import text-ink font-bold enabled:active:brightness-85',
+  pause: 'bg-act-pause text-ink font-bold enabled:active:brightness-85',
+  remove: 'bg-act-remove text-on-act-remove font-bold enabled:active:brightness-85',
 }
 
 export function Button({

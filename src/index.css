@@ -28,9 +28,15 @@
   --primary: #050505; /* 每頁最重要的按鈕 */
   --primary-press: #4a4a4a;
   --on-primary: #fcf9f2;
-  --accent: #cfc6b9; /* 次要按鈕 */
-  --accent-press: #b8ad9d;
-  --on-accent: #050505;
+  /* 功能按鈕：同一種功能在每一頁都用同一個顏色，除刪除外都配黑字 */
+  --act-edit: #c8bfff; /* 編輯、修改、重新開啟：淺紫 */
+  --act-add: #b4cf84; /* 新增、上架：橄欖綠 */
+  --act-export: #8ab4de; /* 主要匯出，如文字日報、完整備份：霧藍 */
+  --act-export-soft: #b5d3f0; /* 其他匯出與複製：淺霧藍 */
+  --act-import: #f0b08c; /* 匯入，會蓋掉目前資料：陶土橘 */
+  --act-pause: #f2d880; /* 下架：淺芥末 */
+  --act-remove: #f7bdb2; /* 刪除、作廢、清空：淡紅底深紅字 */
+  --on-act-remove: #6b100a;
   --strong: #050505; /* 結束場次 */
   --strong-press: #4a4a4a;
   --on-strong: #fcf9f2;
@@ -90,9 +96,14 @@
   --color-primary: var(--primary);
   --color-primary-press: var(--primary-press);
   --color-on-primary: var(--on-primary);
-  --color-accent: var(--accent);
-  --color-accent-press: var(--accent-press);
-  --color-on-accent: var(--on-accent);
+  --color-act-edit: var(--act-edit);
+  --color-act-add: var(--act-add);
+  --color-act-export: var(--act-export);
+  --color-act-export-soft: var(--act-export-soft);
+  --color-act-import: var(--act-import);
+  --color-act-pause: var(--act-pause);
+  --color-act-remove: var(--act-remove);
+  --color-on-act-remove: var(--on-act-remove);
   --color-strong: var(--strong);
   --color-strong-press: var(--strong-press);
   --color-on-strong: var(--on-strong);

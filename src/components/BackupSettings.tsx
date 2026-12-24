@@ -21,21 +21,21 @@ export function BackupSettings() {
   return (
     <Card title="備份與還原" hint="換手機、平板，或怕手機遺失時使用。建議每次收攤後存一份完整備份。">
       <Button
-        variant="primary"
+        variant="export"
         className="w-full"
         onClick={() => save('full', exportAll({ settings, shift, history }, Date.now()), '完整備份已匯出')}
       >
         匯出完整備份（菜單＋所有帳）
       </Button>
       <div className="grid grid-cols-2 gap-2">
-        <Button className="px-1!" onClick={() => save('menu', exportSettings(settings), '菜單備份已匯出')}>
+        <Button variant="exportSoft" className="px-1!" onClick={() => save('menu', exportSettings(settings), '菜單備份已匯出')}>
           只匯出菜單
         </Button>
-        <Button className="px-1!" onClick={() => setOpen('text')}>
+        <Button variant="exportSoft" className="px-1!" onClick={() => setOpen('text')}>
           複製菜單文字
         </Button>
       </div>
-      <Button className="w-full" onClick={() => setOpen('import')}>
+      <Button variant="import" className="w-full" onClick={() => setOpen('import')}>
         匯入備份
       </Button>
       {open === 'text' && (

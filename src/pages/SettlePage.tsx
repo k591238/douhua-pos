@@ -91,7 +91,7 @@ function CountRow({ counted, total, onClick }: { counted: boolean; total: number
       <p className={counted ? 'text-4xl font-black' : 'rounded-full bg-notice px-4 py-1.5 text-lg font-bold'}>
         {counted ? money(total) : '還沒清點'}
       </p>
-      <Button variant={counted ? 'secondary' : 'primary'} className="shrink-0" onClick={onClick}>
+      <Button variant={counted ? 'edit' : 'primary'} className="shrink-0" onClick={onClick}>
         {counted ? '修改' : '開始清點'}
       </Button>
     </div>
@@ -143,10 +143,10 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
             </div>
             {e.note && <p className="break-words">{e.note}</p>}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Button aria-label={`編輯 ${e.category} ${money(e.amount)}`} onClick={() => setEditing(e)}>
+              <Button variant="edit" aria-label={`編輯 ${e.category} ${money(e.amount)}`} onClick={() => setEditing(e)}>
                 編輯
               </Button>
-              <Button aria-label={`刪除 ${e.category} ${money(e.amount)}`} onClick={() => remove(e)}>
+              <Button variant="remove" aria-label={`刪除 ${e.category} ${money(e.amount)}`} onClick={() => remove(e)}>
                 刪除
               </Button>
             </div>
@@ -158,7 +158,7 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
           <Row label="雜支合計" value={money(total)} strong />
         </dl>
       )}
-      <Button variant="accent" className="w-full" onClick={() => setEditing('new')}>
+      <Button variant="add" className="w-full" onClick={() => setEditing('new')}>
         ＋ 新增支出
       </Button>
       {editing && (

@@ -41,7 +41,13 @@ describe('配色的對比', () => {
   )
   it.each([
     ['primary', 'on-primary'],
-    ['accent', 'on-accent'],
+    ['act-edit', 'ink'],
+    ['act-add', 'ink'],
+    ['act-export', 'ink'],
+    ['act-export-soft', 'ink'],
+    ['act-import', 'ink'],
+    ['act-pause', 'ink'],
+    ['act-remove', 'on-act-remove'],
     ['strong', 'on-strong'],
     ['tonal', 'ink'],
     ['focus', 'on-focus'],

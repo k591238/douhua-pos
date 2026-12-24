@@ -58,7 +58,7 @@ export function PendingList({
           {o.payment !== null && <PaymentLine order={o} />}
           {o.note && <p className="font-bold text-link">備註：{o.note}</p>}
           <div className="mt-2 flex gap-2">
-            <Button className="shrink-0 px-3!" aria-label={`作廢 ${orderLabel(o)}`} onClick={() => onVoid(o)}>
+            <Button variant="remove" className="shrink-0 px-3!" aria-label={`作廢 ${orderLabel(o)}`} onClick={() => onVoid(o)}>
               作廢
             </Button>
             {o.payment === null && (

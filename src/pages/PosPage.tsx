@@ -77,7 +77,7 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
     <section className="rounded-xl bg-surface p-3">
       <div className="flex min-h-14 items-center justify-between">
         <h2 className="text-xl font-black">購物車</h2>
-        {count > 0 && <Button onClick={clear}>清空</Button>}
+        {count > 0 && <Button variant="remove" onClick={clear}>清空</Button>}
       </div>
       {count === 0 && <p className="text-lg">點品項加入，點一下加 1 碗</p>}
       <ul className="divide-y-2 divide-rule">

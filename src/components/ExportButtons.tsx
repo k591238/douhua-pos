@@ -13,13 +13,13 @@ export function ExportButtons({ shift, rates }: { shift: Shift; rates: FeeRates 
   }
   return (
     <div className="grid grid-cols-2 gap-2">
-      <Button variant="accent" className="col-span-2" onClick={() => setReport(true)}>
+      <Button variant="export" className="col-span-2" onClick={() => setReport(true)}>
         文字日報（貼到 LINE）
       </Button>
-      <Button className="px-1!" onClick={() => save('訂單明細', ordersCsv(shift))}>
+      <Button variant="exportSoft" className="px-1!" onClick={() => save('訂單明細', ordersCsv(shift))}>
         訂單明細 CSV
       </Button>
-      <Button className="px-1!" onClick={() => save('場次總結', summaryCsv(shift, rates))}>
+      <Button variant="exportSoft" className="px-1!" onClick={() => save('場次總結', summaryCsv(shift, rates))}>
         場次總結 CSV
       </Button>
       {report && (
