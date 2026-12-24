@@ -1,16 +1,24 @@
+import { useState } from 'react'
 import { applyUpdate, needsInstall, usePwa } from '../pwa'
 import { Button, Card } from './ui'
 
 /** 只放在「開啟場次」與「設定」，不打斷點餐與結帳 */
 export function UpdateNotice() {
   const { updateReady } = usePwa()
+  const [updating, setUpdating] = useState(false)
   if (!updateReady) return null
   return (
     <div className="space-y-2 rounded-xl bg-amber-300 p-4">
       <p className="text-lg font-black">有新版本可以更新</p>
       <p className="font-bold">更新只要幾秒，訂單、購物車和設定都會保留。</p>
-      <Button variant="primary" className="w-full" onClick={applyUpdate}>
-        立即更新
+      <Button variant="primary" className="w-full"
+        disabled={updating}
+        onClick={() => {
+          setUpdating(true)
+          applyUpdate()
+        }}
+      >
+        {updating ? '更新中…' : '立即更新'}
       </Button>
     </div>
   )

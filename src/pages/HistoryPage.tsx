@@ -3,6 +3,7 @@ import { HourlyChart, ItemRanking } from '../components/Charts'
 import { ExportButtons } from '../components/ExportButtons'
 import { OrderDialog } from '../components/OrderDialog'
 import { CollectDialog } from '../components/PendingList'
+import { ShiftManage } from '../components/ShiftManage'
 import { Summary } from '../components/Summary'
 import { Card, Choice, inputClass } from '../components/ui'
 import { VoidDialog } from '../components/VoidDialog'
@@ -77,6 +78,7 @@ export function HistoryPage() {
               <ExportButtons shift={shift} rates={rates} />
             </Card>
             <Summary title="結算摘要" result={result} rates={rates} />
+            {readOnly && <ShiftManage key={shift.id} shift={shift} rates={rates} />}
           </div>
         </div>
       )}

@@ -37,6 +37,12 @@ export function NumberPad({
   onClose: () => void
 }) {
   const [amount, setAmount] = useState(initial)
+  // 修改既有數字時，第一個按鍵重新輸入，而不是接在舊數字後面
+  const [fresh, setFresh] = useState(true)
+  const change = (next: number | null) => {
+    setAmount(next)
+    setFresh(false)
+  }
   return (
     <Dialog
       title={title}
@@ -67,7 +73,7 @@ export function NumberPad({
               key={step}
               className="flex-1 px-0! text-base! tracking-tight"
               selected={false}
-              onClick={() => setAmount((a) => addCash(a, step, max))}
+              onClick={() => change(addCash(amount, step, max))}
             >
               +{step}
             </Choice>
@@ -75,7 +81,7 @@ export function NumberPad({
           <Choice
             className="flex-1 px-0! text-base! tracking-tight"
             selected={false}
-            onClick={() => setAmount(null)}
+            onClick={() => change(null)}
           >
             歸零
           </Choice>
@@ -86,7 +92,7 @@ export function NumberPad({
               key={key}
               type="button"
               aria-label={key === 'back' ? '倒退' : key}
-              onClick={() => setAmount((a) => pressKey(a, key, max))}
+              onClick={() => change(pressKey(fresh && key !== 'back' ? null : amount, key, max))}
               className="min-h-[max(3rem,7.5dvh)] rounded-xl bg-stone-200 text-3xl font-black active:bg-stone-400"
             >
               {key === 'back' ? '←' : key}

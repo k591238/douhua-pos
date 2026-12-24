@@ -26,7 +26,7 @@ export function CloseShiftDialog({
   const pending = pendingOrders(shift).length
   const warnings = [
     result.unpaid.count > 0 &&
-      `還有 ${result.unpaid.count} 筆未收款，共 ${money(result.unpaid.total)}。封存後就不能再補收款。`,
+      `還有 ${result.unpaid.count} 筆未收款，共 ${money(result.unpaid.total)}。建議先收款再結束。`,
     pending > 0 && `還有 ${pending} 筆待取餐。`,
     !result.cash.openingCounted && '開攤本金還沒清點。',
     result.cash.closing === null && '收攤現金還沒盤點。',
@@ -71,7 +71,7 @@ export function CloseShiftDialog({
           <p className="mb-2 text-lg font-bold">建議先把今天的帳傳出去，手機遺失時才不會一起不見：</p>
           <ExportButtons shift={shift} rates={rates} />
         </div>
-        <p>封存後會移到「紀錄」頁，可以查看和重新匯出，但不能再修改。購物車會一併清空。</p>
+        <p>封存後會移到「紀錄」頁，可以查看和重新匯出；需要更正時，可以從那裡重新開啟。購物車會一併清空。</p>
       </div>
     </Dialog>
   )

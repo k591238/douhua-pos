@@ -120,12 +120,16 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal()
+    if (ref.current?.open) return
+    ref.current?.showModal()
+    // 預設會聚焦「關閉」鈕並顯示藍框，改為聚焦視窗本身
+    ref.current?.focus()
   }, [])
   return (
     <dialog
       ref={ref}
       aria-label={title}
+      tabIndex={-1}
       onCancel={(e) => {
         // 內層視窗（數字盤）的事件不可連帶關閉外層
         if (e.target !== e.currentTarget) return
@@ -135,11 +139,11 @@ export function Dialog({
       onClose={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className={`m-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-stone-950 backdrop:bg-black/60 md:w-[calc(100%-2rem)] ${
+      className={`m-auto max-h-none outline-none w-full max-w-none overflow-hidden bg-transparent p-0 text-stone-950 backdrop:bg-black/60 md:w-[calc(100%-2rem)] ${
         wide ? 'md:max-w-5xl' : 'md:max-w-lg'
       } max-md:mb-0 max-md:shadow-[0_env(safe-area-inset-top)_0_0_white]`}
     >
-      <div className="flex max-h-[96dvh] flex-col overflow-hidden rounded-t-2xl bg-white md:rounded-2xl">
+      <div className="flex max-h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] flex-col overflow-hidden rounded-t-2xl bg-white md:rounded-2xl">
         <header className="flex touch-none items-center justify-between gap-3 border-b-2 border-stone-300 py-2 pr-2 pl-4">
           <h2 className="text-xl font-black">{title}</h2>
           <Button onClick={onClose}>關閉</Button>

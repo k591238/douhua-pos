@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { BackupSettings } from '../components/BackupSettings'
+import { BackupSettings, StorageCard } from '../components/BackupSettings'
 import { AppInfo, InstallNotice, UpdateNotice } from '../components/PwaNotice'
 import { Button, Card, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
 import { money, parseRate } from '../lib/format'
+import { createTapGuard } from '../lib/tap'
 import { newId, updateSettings, useStore } from '../store'
 import { showToast } from '../toast'
 import type { MenuItem } from '../types'
+
+const canDelete = createTapGuard()
 
 export function SettingsPage() {
   return (
@@ -16,6 +19,7 @@ export function SettingsPage() {
       <RateSettings />
       <CategorySettings />
       <BackupSettings />
+      <StorageCard />
       <AppInfo />
     </div>
   )
@@ -193,6 +197,7 @@ function CategorySettings() {
   const duplicate = expenseCategories.includes(trimmed)
 
   const remove = (category: string) => {
+    if (!canDelete()) return
     const index = expenseCategories.indexOf(category)
     updateSettings({ expenseCategories: expenseCategories.filter((c) => c !== category) })
     // 放回原位，並保留這段期間新增的類別

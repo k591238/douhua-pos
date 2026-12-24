@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { elapsed, money, orderLabel, PAYMENT_LABEL } from '../lib/format'
 import { changeDue, orderTotal, paymentReady } from '../lib/orders'
+import { createTapGuard } from '../lib/tap'
 import { collectPayment, serveOrder, unserveOrder } from '../store'
 import { showToast } from '../toast'
 import type { Order, PaidMethod } from '../types'
@@ -13,7 +14,10 @@ export interface CollectTarget {
   serve: boolean
 }
 
+const canServe = createTapGuard()
+
 function serve(order: Order) {
+  if (!canServe()) return
   serveOrder(order.id)
   showToast(`${orderLabel(order)} 已出餐`, () => unserveOrder(order.id))
 }

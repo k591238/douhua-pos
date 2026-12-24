@@ -25,9 +25,9 @@ export function elapsed(from: number, now: number) {
   return `${Math.floor(min / 60)} 小時 ${min % 60} 分`
 }
 
-/** 全形數字轉半形並去除非數字；空字串回傳 null */
+/** 全形數字轉半形並去除非數字，小數點後捨去（避免 25.5 變成 255）；空字串回傳 null */
 export function parseIntInput(raw: string): number | null {
-  const digits = raw.normalize('NFKC').replace(/\D/g, '').slice(0, 7)
+  const digits = raw.normalize('NFKC').split('.')[0].replace(/\D/g, '').slice(0, 7)
   return digits === '' ? null : Number(digits)
 }
 

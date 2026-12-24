@@ -32,7 +32,7 @@ export function OrderDialog({
       onClose={onClose}
       footer={
         readOnly ? (
-          <p className="p-2 text-center font-bold">場次已封存，只能查看</p>
+          <p className="p-2 text-center font-bold">場次已封存。要更正請到「統計與匯出」最下方重新開啟</p>
         ) : voided ? (
           <Button
             variant="primary"

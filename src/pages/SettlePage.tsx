@@ -7,9 +7,12 @@ import { Row, Summary } from '../components/Summary'
 import { Button, Card } from '../components/ui'
 import { diffLabel, money } from '../lib/format'
 import { settle, type Settlement } from '../lib/settlement'
+import { createTapGuard } from '../lib/tap'
 import { deleteExpense, saveExpense, setCashCount, useStore } from '../store'
 import { showToast } from '../toast'
 import type { Expense, Shift } from '../types'
+
+const canDelete = createTapGuard()
 
 export function SettlePage({ goPos }: { goPos: () => void }) {
   const { shift, settings } = useStore()
@@ -125,6 +128,7 @@ function CashCheck({ result }: { result: Settlement }) {
 function Expenses({ shift, total }: { shift: Shift; total: number }) {
   const [editing, setEditing] = useState<Expense | 'new' | null>(null)
   const remove = (e: Expense) => {
+    if (!canDelete()) return
     deleteExpense(e.id)
     showToast(`已刪除「${e.category}」${money(e.amount)}`, () => saveExpense(e))
   }

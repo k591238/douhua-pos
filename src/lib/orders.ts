@@ -1,3 +1,4 @@
+import { EMPTY_DRAFT } from './schema'
 import type { Discount, Draft, MenuItem, Order, OrderItem, PaidMethod, Shift } from '../types'
 
 export const subtotal = (items: Pick<OrderItem, 'price' | 'qty'>[]) =>
@@ -35,6 +36,23 @@ export function draftItems(draft: Draft, menu: MenuItem[]): OrderItem[] {
       ? [{ itemId, name: item.name, price: item.price, cost: item.cost, qty }]
       : []
   })
+}
+
+/**
+ * 增減購物車品項。購物車變空就全部重設，
+ * 否則上一位客人的折讓、招待或備註會套用到下一位
+ */
+export function changeDraftQty(draft: Draft, menu: MenuItem[], itemId: string, delta: number): Draft {
+  // 已下架的品項在畫面上看不到，視為不存在
+  const visible = draft.lines.filter((l) => menu.some((m) => m.id === l.itemId && m.active))
+  const base = visible.length > 0 ? draft : EMPTY_DRAFT
+  const lines = (
+    visible.some((l) => l.itemId === itemId)
+      ? visible.map((l) => (l.itemId === itemId ? { ...l, qty: l.qty + delta } : l))
+      : [...visible, { itemId, qty: delta }]
+  ).filter((l) => l.qty > 0)
+  // 金額改變，先前選的收現金額不再有效
+  return lines.length > 0 ? { ...base, lines, received: null } : EMPTY_DRAFT
 }
 
 export function draftTotals(draft: Draft, menu: MenuItem[]) {

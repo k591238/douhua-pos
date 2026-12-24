@@ -25,7 +25,7 @@ export default function App() {
   const [renaming, setRenaming] = useState(false)
 
   return (
-    <div className="relative flex h-full flex-col">
+    <div className="relative flex h-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <header className="flex touch-none min-h-16 items-center justify-between gap-3 bg-stone-900 px-3 pt-[env(safe-area-inset-top)] text-white">
         {shift ? (
           <>
@@ -72,13 +72,14 @@ export default function App() {
 
       {saveFailed && (
         <p role="alert" className="bg-red-700 p-3 text-lg font-bold text-white">
-          資料無法存檔！請勿關閉或重新整理此頁，並先用紙筆記錄訂單。可能是儲存空間已滿，或瀏覽器在無痕模式。
+          資料無法存檔！請勿關閉或重新整理此頁，並先用紙筆記錄訂單。可能是儲存空間已滿：請到「紀錄」匯出並刪除舊場次。
         </p>
       )}
 
-      {/* 點餐頁自己分區捲動，其餘頁面由 main 捲動 */}
-      <main className={`min-h-0 flex-1 ${tab === 'pos' ? 'overflow-y-auto overscroll-contain' : 'scroll-area'}`}>
-        {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} />}
+      {/* 點餐頁自己分區捲動，其餘頁面由 main 捲動。
+          key：每個分頁用全新的捲動區，否則 iOS 會把上一頁的捲動位置帶過來，造成點餐頁被推出畫面 */}
+      <main key={tab} className={`min-h-0 flex-1 ${tab === 'pos' ? 'overflow-y-auto overscroll-contain' : 'scroll-area'}`}>
+        {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} goSettle={() => setTab('settle')} />}
         {tab === 'settle' && <SettlePage goPos={() => setTab('pos')} />}
         {tab === 'history' && <HistoryPage />}
         {tab === 'settings' && <SettingsPage />}

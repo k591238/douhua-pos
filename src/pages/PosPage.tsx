@@ -1,37 +1,44 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CheckoutDialog } from '../components/CheckoutDialog'
 import { CollectDialog, PendingList, type CollectTarget } from '../components/PendingList'
+import { StorageWarning } from '../components/BackupSettings'
 import { InstallNotice, UpdateNotice } from '../components/PwaNotice'
 import { Button, Field, TextInput } from '../components/ui'
 import { VoidDialog } from '../components/VoidDialog'
 import { money, orderLabel } from '../lib/format'
 import { draftTotals, pendingOrders } from '../lib/orders'
 import { EMPTY_DRAFT } from '../lib/schema'
+import { isCounted } from '../lib/settlement'
+import { defaultShiftName, isStaleShift } from '../lib/shift'
 import { changeQty, openShift, setDraft, useStore } from '../store'
 import { showToast } from '../toast'
 import type { Order } from '../types'
 
-export function PosPage({ goSettings }: { goSettings: () => void }) {
+/** 目前時間，回到前景時更新。主畫面 App 可能隔天才又打開 */
+function useNow() {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    document.addEventListener('visibilitychange', refresh)
+    const t = window.setInterval(refresh, 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.clearInterval(t)
+    }
+  }, [])
+  return now
+}
+
+export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSettle: () => void }) {
   const { shift, settings, draft } = useStore()
   const [checkout, setCheckout] = useState(false)
   const [voiding, setVoiding] = useState<Order | null>(null)
   const [collect, setCollect] = useState<CollectTarget | null>(null)
+  const now = useNow()
 
   if (!shift) return <OpenShift />
 
   const menu = settings.menu.filter((m) => m.active)
-  if (menu.length === 0) {
-    return (
-      <div className="mx-auto max-w-md space-y-4 p-6 text-center">
-        <p className="text-xl font-black">還沒有可販售的品項</p>
-        <p className="text-lg">先到設定頁新增豆花口味、售價與成本。</p>
-        <Button variant="primary" className="w-full" onClick={goSettings}>
-          前往新增品項
-        </Button>
-      </div>
-    )
-  }
-
   const pending = pendingOrders(shift)
   const { items, count, total } = draftTotals(draft, settings.menu)
   const qtyOf = (id: string) => items.find((i) => i.itemId === id)?.qty ?? 0
@@ -83,6 +90,23 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
       <PendingStrip orders={pending} onCollect={setCollect} onVoid={setVoiding} />
 
       <div className="scroll-area min-h-0 flex-1 space-y-3 p-3">
+        {isStaleShift(shift, now) ? (
+          <Reminder text={`這是 ${defaultShiftName(shift.openedAt).trim()} 開的場次，還沒結束`} action="去結束" onClick={goSettle} />
+        ) : (
+          shift.orders.length === 0 &&
+          !isCounted(shift.openingCash) && (
+            <Reminder text="還沒清點開攤本金" action="去清點" onClick={goSettle} />
+          )
+        )}
+        {menu.length === 0 && (
+          <div className="space-y-3 p-3 text-center">
+            <p className="text-xl font-black">目前沒有上架的品項</p>
+            <p className="text-lg">到設定頁新增口味，或把已下架的品項重新上架。</p>
+            <Button variant="primary" className="w-full" onClick={goSettings}>
+              前往設定品項
+            </Button>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {menu.map((m) => {
             const qty = qtyOf(m.id)
@@ -127,6 +151,19 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
   )
 }
 
+function Reminder({ text, action, onClick }: { text: string; action: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-amber-300 px-3 py-2 text-left text-lg font-bold active:bg-amber-400"
+    >
+      <span>{text}</span>
+      <span className="shrink-0 underline">{action}</span>
+    </button>
+  )
+}
+
 /** 手機版：常駐在點餐頁上方，可折疊 */
 function PendingStrip({
   orders,
@@ -164,14 +201,15 @@ function PendingStrip({
 }
 
 function OpenShift() {
-  const [name, setName] = useState(() => {
-    const d = new Date()
-    return `${d.getMonth() + 1}/${d.getDate()} `
-  })
+  const now = useNow()
+  // 還沒輸入前跟著日期走，避免隔天打開仍是昨天的日期
+  const [typed, setName] = useState<string | null>(null)
+  const name = typed ?? defaultShiftName(now)
   return (
     <div className="mx-auto max-w-md space-y-4 p-6">
       <UpdateNotice />
       <InstallNotice />
+      <StorageWarning />
       <h2 className="text-2xl font-black">開啟今日場次</h2>
       <Field label="場次名稱（日期＋市集名）">
         <TextInput value={name} onChange={setName} placeholder="例如 12/26 華山市集" maxLength={30} />

@@ -28,7 +28,11 @@ const activate = registerSW({
   },
 })
 
-export const applyUpdate = () => activate(true)
+export function applyUpdate() {
+  activate(true)
+  // iOS 偶爾不會通知新版已接手，逾時就自行重新載入，避免按了沒反應
+  window.setTimeout(() => window.location.reload(), 4000)
+}
 
 export const usePwa = () =>
   useSyncExternalStore(
