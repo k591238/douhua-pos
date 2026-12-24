@@ -140,12 +140,12 @@ export function Dialog({
       } max-md:mb-0`}
     >
       <div className="flex max-h-[96dvh] flex-col overflow-hidden rounded-t-2xl bg-white md:rounded-2xl">
-        <header className="flex items-center justify-between gap-3 border-b-2 border-stone-300 py-2 pr-2 pl-4">
+        <header className="flex touch-none items-center justify-between gap-3 border-b-2 border-stone-300 py-2 pr-2 pl-4">
           <h2 className="text-xl font-black">{title}</h2>
           <Button onClick={onClose}>關閉</Button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
-        <footer className="border-t-2 border-stone-300 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="scroll-area min-h-0 flex-1 p-4">{children}</div>
+        <footer className="touch-none border-t-2 border-stone-300 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {footer}
         </footer>
       </div>

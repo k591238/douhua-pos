@@ -82,7 +82,7 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
     <div className="flex h-full flex-col md:grid md:grid-cols-[minmax(0,1fr)_minmax(20rem,2fr)] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <PendingStrip orders={pending} onCollect={setCollect} onVoid={setVoiding} />
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+      <div className="scroll-area min-h-0 flex-1 space-y-3 p-3">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {menu.map((m) => {
             const qty = qtyOf(m.id)
@@ -109,9 +109,9 @@ export function PosPage({ goSettings }: { goSettings: () => void }) {
         <div className="md:hidden">{cart}</div>
       </div>
 
-      <div className="border-t-2 border-stone-300 bg-white p-3 md:hidden">{checkoutButton}</div>
+      <div className="touch-none border-t-2 border-stone-300 bg-white p-3 md:hidden">{checkoutButton}</div>
 
-      <aside className="hidden min-h-0 flex-col gap-3 overflow-y-auto border-l-2 border-stone-300 p-3 md:flex">
+      <aside className="scroll-area hidden min-h-0 flex-col gap-3 border-l-2 border-stone-300 p-3 md:flex">
         {cart}
         {checkoutButton}
         <section>
@@ -145,7 +145,7 @@ function PendingStrip({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex min-h-14 w-full items-center gap-2 px-3 text-lg font-black"
+        className="flex min-h-14 w-full touch-none items-center gap-2 px-3 text-lg font-black"
       >
         <span className="shrink-0">待取餐 {orders.length}</span>
         {unpaid > 0 && <span className="shrink-0 rounded-lg bg-red-700 px-2 text-white">未收款 {unpaid}</span>}
@@ -155,7 +155,7 @@ function PendingStrip({
         <span className="shrink-0">{open ? '收合 ▲' : '展開 ▼'}</span>
       </button>
       {open && (
-        <div className="max-h-[45dvh] overflow-y-auto overscroll-contain px-3 pb-3">
+        <div className="scroll-area max-h-[45dvh] px-3 pb-3">
           <PendingList orders={orders} onCollect={onCollect} onVoid={onVoid} />
         </div>
       )}

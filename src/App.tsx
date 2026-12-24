@@ -26,7 +26,7 @@ export default function App() {
 
   return (
     <div className="relative flex h-dvh flex-col">
-      <header className="flex min-h-16 items-center justify-between gap-3 bg-stone-900 px-3 pt-[env(safe-area-inset-top)] text-white">
+      <header className="flex touch-none min-h-16 items-center justify-between gap-3 bg-stone-900 px-3 pt-[env(safe-area-inset-top)] text-white">
         {shift ? (
           <>
             <button
@@ -49,7 +49,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="absolute inset-x-0 top-0 z-10 flex min-h-16 items-center gap-2 bg-emerald-800 px-3 pt-[env(safe-area-inset-top)] text-white"
+          className="absolute inset-x-0 top-0 z-10 flex touch-none min-h-16 items-center gap-2 bg-emerald-800 px-3 pt-[env(safe-area-inset-top)] text-white"
         >
           <p className="min-w-0 flex-1 text-xl font-black">{toast.text}</p>
           {toast.undo && (
@@ -76,14 +76,15 @@ export default function App() {
         </p>
       )}
 
-      <main className="min-h-0 flex-1 overflow-y-auto">
+      {/* 點餐頁自己分區捲動，其餘頁面由 main 捲動 */}
+      <main className={`min-h-0 flex-1 ${tab === 'pos' ? 'overflow-y-auto overscroll-contain' : 'scroll-area'}`}>
         {tab === 'pos' && <PosPage goSettings={() => setTab('settings')} />}
         {tab === 'settle' && <SettlePage goPos={() => setTab('pos')} />}
         {tab === 'history' && <HistoryPage />}
         {tab === 'settings' && <SettingsPage />}
       </main>
 
-      <nav className="grid grid-cols-4 border-t-2 border-stone-400 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="grid touch-none grid-cols-4 border-t-2 border-stone-400 bg-white pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => (
           <button
             key={t.id}
