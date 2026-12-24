@@ -43,16 +43,16 @@ export function PendingList({
       {orders.map((o) => (
         <li
           key={o.id}
-          className={`rounded-xl border-2 bg-surface p-3 ${o.payment === null ? 'border-danger trial:border-3' : 'border-line'}`}
+          className={`rounded-xl border-3 bg-surface p-3 ${o.payment === null ? 'border-danger' : 'border-transparent'}`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               {o.tag && <p className="text-4xl leading-tight font-black break-words">{o.tag}</p>}
               <p className="text-xl font-bold">{o.items.map((i) => `${i.name}×${i.qty}`).join('、')}</p>
             </div>
-            <div className="shrink-0 text-right text-stone-700 trial:text-ink">
+            <div className="shrink-0 text-right">
               <p>單 #{o.seq}</p>
-              <p className="font-bold text-ink">{elapsed(o.createdAt, now)}</p>
+              <p className="font-bold">{elapsed(o.createdAt, now)}</p>
             </div>
           </div>
           {o.payment !== null && <PaymentLine order={o} />}

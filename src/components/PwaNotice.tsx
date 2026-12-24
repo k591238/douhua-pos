@@ -27,7 +27,7 @@ export function UpdateNotice() {
 export function InstallNotice() {
   if (!needsInstall) return null
   return (
-    <div className="rounded-xl border-2 border-red-700 bg-white p-4">
+    <div className="rounded-xl bg-notice p-4">
       <p className="text-lg font-black">請先加入主畫面，再開始記帳</p>
       <p className="mt-1">
         在 Safari 按「分享」→「加入主畫面」，之後都從主畫面圖示開啟。Safari 和主畫面的資料是分開的，混用會找不到帳。

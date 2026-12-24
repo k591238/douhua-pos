@@ -47,7 +47,7 @@ export function DiscountDialog({
           type="button"
           aria-label="折讓金額，點擊輸入"
           onClick={() => setKeypad(true)}
-          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-edge bg-surface p-3 active:bg-stone-100"
+          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-edge bg-surface p-3 active:bg-press"
         >
           <span className="text-left">
             <span className="block text-lg leading-tight font-bold">折讓金額</span>

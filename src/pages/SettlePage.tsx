@@ -88,7 +88,7 @@ export function SettlePage({ goPos }: { goPos: () => void }) {
 function CountRow({ counted, total, onClick }: { counted: boolean; total: number; onClick: () => void }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <p className={counted ? 'text-3xl font-black trial:text-4xl' : 'text-lg font-bold text-todo trial:rounded-full trial:bg-notice trial:px-4 trial:py-1.5'}>
+      <p className={counted ? 'text-4xl font-black' : 'rounded-full bg-notice px-4 py-1.5 text-lg font-bold'}>
         {counted ? money(total) : '還沒清點'}
       </p>
       <Button variant={counted ? 'secondary' : 'primary'} className="shrink-0" onClick={onClick}>
@@ -136,7 +136,7 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
     <Card title="② 今日雜支">
       <ul className="space-y-2">
         {shift.expenses.map((e) => (
-          <li key={e.id} className="rounded-xl border-2 border-line p-3 trial:bg-inset">
+          <li key={e.id} className="rounded-xl bg-inset p-3">
             <div className="flex items-baseline justify-between gap-3 text-lg font-bold">
               <span className="min-w-0 break-words">{e.category}</span>
               <span className="shrink-0 text-xl font-black">{money(e.amount)}</span>

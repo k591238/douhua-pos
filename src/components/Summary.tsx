@@ -34,18 +34,18 @@ export function Summary({
         <p className="text-lg font-bold">
           預估淨利
           {profit < 0 && (
-            <span className="ml-2 hidden rounded-lg bg-ink px-2 text-white trial:inline-block">虧損</span>
+            <span className="ml-2 inline-block rounded-lg bg-ink px-2 text-white">虧損</span>
           )}
         </p>
-        <p className={`text-4xl font-black trial:my-1 trial:text-[3.25rem] trial:leading-none trial:break-all ${profit < 0 ? 'text-hero-loss' : 'text-hero-number'}`}>{money(profit)}</p>
+        <p className="my-1 text-[3.25rem] leading-none font-black break-all">{money(profit)}</p>
         <p className="mt-1 font-bold">現金盤點：{cash.diff === null ? '還沒盤點' : diffLabel(cash.diff)}</p>
       </div>
 
-      <details className="rounded-xl border-2 border-line trial:bg-inset" open>
+      <details className="rounded-xl bg-inset" open>
         <summary className="flex min-h-14 cursor-pointer items-center justify-between px-3 text-xl font-black">
           <span>總售出碗數</span>
           <span>
-            <span className="trial:text-3xl">{bowls}</span> 碗
+            <span className="text-3xl">{bowls}</span> 碗
           </span>
         </summary>
         <dl className="space-y-1 px-3 pb-3">

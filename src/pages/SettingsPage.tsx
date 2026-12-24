@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BackupSettings, StorageCard } from '../components/BackupSettings'
+import { ChevronIcon, CloseIcon } from '../components/icons'
 import { AppInfo, InstallNotice, UpdateNotice } from '../components/PwaNotice'
 import { Button, Card, Choice, Dialog, Field, IntInput, TextInput } from '../components/ui'
 import { money, parseRate } from '../lib/format'
@@ -44,7 +45,7 @@ function MenuSettings() {
         {menu.map((m, i) => (
           <li
             key={m.id}
-            className={`rounded-xl border-2 p-3 ${m.active ? 'border-stone-400' : 'border-dashed border-stone-500 bg-stone-200'}`}
+            className={`rounded-xl border-2 p-3 ${m.active ? 'border-transparent bg-inset' : 'border-dashed border-edge bg-off'}`}
           >
             <p className="text-lg font-black break-words">
               {m.name}
@@ -55,10 +56,10 @@ function MenuSettings() {
             </p>
             <div className="mt-2 grid grid-cols-4 gap-2">
               <Button aria-label={`${m.name} 上移`} disabled={i === 0} onClick={() => move(i, -1)}>
-                ↑
+                <ChevronIcon up className="mx-auto size-5" />
               </Button>
               <Button aria-label={`${m.name} 下移`} disabled={i === menu.length - 1} onClick={() => move(i, 1)}>
-                ↓
+                <ChevronIcon className="mx-auto size-5" />
               </Button>
               <Button className="px-1!" aria-label={`編輯 ${m.name}`} onClick={() => setEditing(m)}>
                 編輯
@@ -126,7 +127,7 @@ function ItemDialog({ item, onClose }: { item: MenuItem | null; onClose: () => v
           <IntInput value={cost} onChange={setCost} />
         </Field>
         {price !== null && cost !== null && cost > price && (
-          <p className="font-bold text-red-700">成本高於售價，請確認是否輸入正確。</p>
+          <p className="font-bold text-danger">成本高於售價，請確認是否輸入正確。</p>
         )}
       </div>
     </Dialog>
@@ -170,7 +171,7 @@ function RateForm({ onDone }: { onDone: () => void }) {
           <TextInput inputMode="decimal" value={easywalletText} onChange={setEasywallet} />
         </Field>
       </div>
-      {!valid && <p className="font-bold text-red-700">費率請輸入 0～100，最多兩位小數</p>}
+      {!valid && <p className="font-bold text-danger">費率請輸入 0～100，最多兩位小數</p>}
       <div className="grid grid-cols-2 gap-3">
         <Button onClick={onDone}>取消</Button>
         <Button
@@ -221,7 +222,10 @@ function CategorySettings() {
       <div className="flex flex-wrap gap-2">
         {expenseCategories.map((c) => (
           <Choice key={c} selected={false} className="px-4!" aria-label={`刪除 ${c}`} onClick={() => remove(c)}>
-            {c} ✕
+            <span className="flex items-center gap-2">
+              {c}
+              <CloseIcon className="size-4" />
+            </span>
           </Choice>
         ))}
       </div>
@@ -245,7 +249,7 @@ function CategorySettings() {
           新增
         </Button>
       </form>
-      {duplicate && <p className="font-bold text-red-700">已經有這個類別了</p>}
+      {duplicate && <p className="font-bold text-danger">已經有這個類別了</p>}
     </Card>
   )
 }

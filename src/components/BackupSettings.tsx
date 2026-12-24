@@ -78,7 +78,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
           <input
             type="file"
             accept=".json,application/json,text/plain"
-            className="w-full rounded-xl border-2 border-stone-500 p-3 font-bold"
+            className="w-full rounded-xl border-2 border-edge bg-surface p-3 font-bold"
             onChange={async (e) => {
               const file = e.target.files?.[0]
               if (file) setText(await file.text())
@@ -91,21 +91,21 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full rounded-xl border-2 border-stone-500 p-3"
+            className="w-full rounded-xl border-2 border-edge bg-surface p-3"
           />
         </label>
         {result && !result.ok && (
-          <p role="alert" className="font-bold text-red-700">
+          <p role="alert" className="font-bold text-danger">
             {result.error}
           </p>
         )}
         {failed && (
-          <p role="alert" className="rounded-xl bg-red-700 p-3 text-lg font-bold text-white">
+          <p role="alert" className="rounded-xl bg-danger p-3 text-lg font-bold text-on-danger">
             空間不足，沒有匯入，原本的資料沒有變動。請先到「紀錄」刪除舊場次。
           </p>
         )}
         {result?.ok && merged && (
-          <div className="space-y-2 rounded-xl bg-amber-300 p-3 text-lg font-bold">
+          <div className="space-y-2 rounded-xl bg-notice p-3 text-lg font-bold">
             {result.full && (
               <p>
                 帳目：補上 {merged.added} 個場次，現有的場次都會保留。
@@ -135,9 +135,9 @@ export function StorageCard() {
   const high = percent >= 70
   return (
     <Card title="儲存空間">
-      <p className={`text-lg font-bold ${high ? 'text-red-700' : ''}`}>約使用 {percent}%</p>
-      <div className="h-4 overflow-hidden rounded-full bg-stone-300">
-        <div className={`h-full ${high ? 'bg-red-700' : 'bg-emerald-800'}`} style={{ width: `${percent}%` }} />
+      <p className={`text-lg font-bold ${high ? 'text-danger' : ''}`}>約使用 {percent}%</p>
+      <div className="h-4 overflow-hidden rounded-full bg-pad">
+        <div className={`h-full ${high ? 'bg-danger' : 'bg-chart'}`} style={{ width: `${percent}%` }} />
       </div>
       <p>快滿時會提醒你。到「紀錄」選舊場次，匯出後刪除，就能釋出空間。</p>
     </Card>
@@ -149,7 +149,7 @@ export function StorageWarning() {
   const percent = storageUsage(localStorage)
   if (percent < 70) return null
   return (
-    <p role="alert" className="rounded-xl bg-red-700 p-4 text-lg font-bold text-white">
+    <p role="alert" className="rounded-xl bg-danger p-4 text-lg font-bold text-on-danger">
       儲存空間已使用約 {percent}%。開攤前請先到「設定」匯出完整備份，再到「紀錄」刪除舊場次。
     </p>
   )

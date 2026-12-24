@@ -18,14 +18,14 @@ import type { Order } from '../types'
 
 /** 依序對應 index.css 的品項色。Tailwind 需要完整的類別名稱，不可用字串組合 */
 const ITEM_BG = [
-  'trial:bg-item-1',
-  'trial:bg-item-2',
-  'trial:bg-item-3',
-  'trial:bg-item-4',
-  'trial:bg-item-5',
-  'trial:bg-item-6',
-  'trial:bg-item-7',
-  'trial:bg-item-8',
+  'bg-item-1',
+  'bg-item-2',
+  'bg-item-3',
+  'bg-item-4',
+  'bg-item-5',
+  'bg-item-6',
+  'bg-item-7',
+  'bg-item-8',
 ]
 
 /** 目前時間，回到前景時更新。主畫面 App 可能隔天才又打開 */
@@ -65,7 +65,7 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
   const checkoutButton = (
     <Button
       variant="primary"
-      className="min-h-16 w-full text-xl trial:enabled:text-2xl"
+      className="min-h-16 w-full text-xl enabled:text-2xl"
       disabled={count === 0}
       onClick={() => setCheckout(true)}
     >
@@ -74,7 +74,7 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
   )
 
   const cart = (
-    <section className="rounded-xl border-2 border-line bg-surface p-3">
+    <section className="rounded-xl bg-surface p-3">
       <div className="flex min-h-14 items-center justify-between">
         <h2 className="text-xl font-black">購物車</h2>
         {count > 0 && <Button onClick={clear}>清空</Button>}
@@ -130,20 +130,16 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
                 key={m.id}
                 type="button"
                 onClick={() => changeQty(m.id, 1)}
-                className={`grain relative min-h-28 rounded-2xl border-3 p-3 text-left active:bg-emerald-200 trial:flex trial:flex-col trial:justify-between trial:gap-2 trial:border-transparent trial:bg-origin-border trial:active:brightness-85 ${
-                  qty > 0
-                    ? 'border-emerald-800 bg-emerald-50 trial:border-ink!'
-                    : 'border-stone-500 bg-white'
+                className={`grain relative flex min-h-28 flex-col justify-between gap-2 rounded-2xl border-3 bg-origin-border p-3 text-left active:brightness-85 ${
+                  qty > 0 ? 'border-ink' : 'border-transparent'
                 } ${ITEM_BG[colors.get(m.id) ?? 0]}`}
               >
                 <span className="block pr-8 text-xl leading-tight font-black break-words">{m.name}</span>
-                <span className="mt-1 block text-xl font-bold trial:mt-0 trial:self-end trial:text-[2rem] trial:leading-none trial:font-semibold">
-                  {money(m.price)}
-                </span>
+                <span className="self-end text-[2rem] leading-none font-semibold">{money(m.price)}</span>
                 {qty > 0 && (
                   <span
                     key={qty}
-                    className="absolute top-2 right-2 min-w-9 rounded-full bg-emerald-800 px-2 py-1 text-center text-lg font-black text-white trial:bg-ink trial:text-xl trial:motion-safe:animate-pop"
+                    className="absolute top-2 right-2 min-w-9 rounded-full bg-ink px-2 py-1 text-center text-xl font-black text-white motion-safe:animate-pop"
                   >
                     {qty}
                   </span>
@@ -199,7 +195,7 @@ function PendingStrip({
   const [open, setOpen] = useState(false)
   const unpaid = orders.filter((o) => o.payment === null).length
   return (
-    <div className="border-b-2 border-rule bg-strip grain trial:border-strip md:hidden">
+    <div className="border-b-2 border-strip bg-strip grain md:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -208,7 +204,7 @@ function PendingStrip({
       >
         <span className="shrink-0">
           待取餐{' '}
-          <span key={orders.length} className="inline-block trial:motion-safe:animate-pop">
+          <span key={orders.length} className="inline-block motion-safe:animate-pop">
             {orders.length}
           </span>
         </span>

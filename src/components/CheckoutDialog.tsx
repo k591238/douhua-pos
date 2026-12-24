@@ -58,7 +58,7 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={() => setEditingDiscount(true)}
-          className={`min-h-14 shrink-0 rounded-xl border-2 border-tonal-edge px-3 font-bold ${
+          className={`min-h-14 shrink-0 rounded-xl px-3 font-bold ${
             discount > 0 ? 'bg-notice' : 'bg-tonal active:bg-press'
           }`}
         >

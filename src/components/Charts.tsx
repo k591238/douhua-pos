@@ -19,10 +19,10 @@ export function HourlyChart({ data }: { data: HourBucket[] }) {
               aria-label={`${d.hour} 點，${d.qty} 碗`}
               className="flex min-w-6 flex-1 flex-col items-center"
             >
-              <div className="flex h-40 w-full flex-col items-center justify-end border-b-2 border-stone-500">
+              <div className="flex h-40 w-full flex-col items-center justify-end border-b-2 border-edge">
                 <span className="font-bold">{d.qty > 0 ? d.qty : ''}</span>
                 <div
-                  className="w-full max-w-10 rounded-t bg-emerald-800"
+                  className="w-full max-w-10 rounded-t bg-chart"
                   style={{ height: `${(d.qty / max) * 82}%` }}
                 />
               </div>
@@ -47,7 +47,7 @@ export function ItemRanking({ items }: { items: ItemSales[] }) {
             <span className="min-w-0 break-words">{i.name}</span>
             <span className="shrink-0">{i.qty} 碗</span>
           </p>
-          <div className="mt-1 h-4 rounded-r bg-emerald-800" style={{ width: `${(i.qty / max) * 100}%` }} />
+          <div className="mt-1 h-4 rounded-r bg-chart" style={{ width: `${(i.qty / max) * 100}%` }} />
         </li>
       ))}
     </ol>

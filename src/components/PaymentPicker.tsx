@@ -47,12 +47,12 @@ export function PaymentPicker({
         ))}
       </div>
       {method === 'cash' && (
-        <div className="space-y-2 rounded-xl bg-tray p-2 trial:p-0">
+        <div className="space-y-2">
           <button
             type="button"
             aria-label="實收現金，點擊輸入金額"
             onClick={() => setKeypad(true)}
-            className="block w-full rounded-xl border-2 border-edge bg-surface p-3 active:bg-stone-100"
+            className="block w-full rounded-xl border-2 border-edge bg-surface p-3 active:bg-press"
           >
             <span className="flex items-center justify-between gap-2">
               <span className="text-left">

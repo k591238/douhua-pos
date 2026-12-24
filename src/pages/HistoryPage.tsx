@@ -112,8 +112,8 @@ function OrderList({ orders, onSelect }: { orders: Order[]; onSelect: (id: strin
             <button
               type="button"
               onClick={() => onSelect(o.id)}
-              className={`h-full w-full rounded-xl border-2 p-3 text-left active:bg-stone-200 ${
-                voided ? 'border-dashed border-stone-500 bg-stone-200' : unpaid ? 'border-red-700 bg-white' : 'border-stone-400 bg-white'
+              className={`h-full w-full rounded-xl border-3 p-3 text-left active:bg-press ${
+                voided ? 'border-dashed border-edge bg-off' : unpaid ? 'border-danger bg-surface' : 'border-transparent bg-surface'
               }`}
             >
               <span className="flex justify-between gap-3 font-bold">
@@ -121,7 +121,7 @@ function OrderList({ orders, onSelect }: { orders: Order[]; onSelect: (id: strin
                   {formatTime(o.createdAt)}　#{o.seq}
                   {o.tag && `・${o.tag}`}
                 </span>
-                <span className={`shrink-0 ${unpaid ? 'text-red-700' : ''}`}>{orderStatus(o)}</span>
+                <span className={`shrink-0 ${unpaid ? 'self-start rounded-lg bg-danger px-2 text-on-danger' : ''}`}>{orderStatus(o)}</span>
               </span>
               <span className={`mt-1 flex justify-between gap-3 text-lg font-bold ${voided ? 'line-through' : ''}`}>
                 <span className="min-w-0 break-words">{itemsText(o)}</span>

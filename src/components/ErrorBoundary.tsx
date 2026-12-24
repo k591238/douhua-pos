@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { message:
         <Button onClick={() => saveFile('douhua-backup-rescue.json', exportRaw(localStorage), 'application/json')}>
           匯出全部資料
         </Button>
-        <p className="rounded-xl bg-stone-200 p-3 break-words">{this.state.message}</p>
+        <p className="rounded-xl bg-surface p-3 break-words">{this.state.message}</p>
       </div>
     )
   }

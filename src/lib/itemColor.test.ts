@@ -22,8 +22,8 @@ describe('品項顏色', () => {
   })
 })
 
-describe('試看版配色的對比', () => {
-  const css = readFileSync('src/index.css', 'utf8').split("[data-look='trial'] {")[1].split('}')[0]
+describe('配色的對比', () => {
+  const css = readFileSync('src/index.css', 'utf8').split(':root {')[1].split('}')[0]
   const token = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))![1]
   const lum = (hex: string) => {
     const [r, g, b] = [1, 3, 5].map((i) => {
@@ -53,9 +53,14 @@ describe('試看版配色的對比', () => {
     ['paid-out', 'on-paid-out'],
     ['toast', 'on-toast'],
     ['link', 'surface'],
+    ['ink', 'inset'],
+    ['ink', 'page'],
   ])('%s 配 %s 至少 7', (a, b) => expect(contrast(a, b)).toBeGreaterThanOrEqual(7))
   it.each([
     ['danger', 'on-danger'],
     ['off', 'on-off'],
+    ['danger', 'surface'],
+    ['on-off', 'surface'],
   ])('%s 配 %s 至少 4.5', (a, b) => expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5))
+  it('長條圖和卡片底色至少 3', () => expect(contrast('chart', 'surface')).toBeGreaterThanOrEqual(3))
 })

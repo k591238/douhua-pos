@@ -44,7 +44,7 @@ export function ShiftManage({ shift, rates }: { shift: Shift; rates: FeeRates })
           }
         >
           <div className="space-y-4">
-            <p className="rounded-xl bg-amber-300 p-3 text-lg font-bold">
+            <p className="rounded-xl bg-notice p-3 text-lg font-bold">
               「{shift.name}」的 {shift.orders.length} 筆訂單會從這台裝置移除，超過 7 秒就無法復原。
             </p>
             <p className="text-lg font-bold">請先確認帳已經匯出：</p>

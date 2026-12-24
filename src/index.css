@@ -10,64 +10,12 @@
 }
 
 /* ── 顏色共用設定 ─────────────────────────────
-   所有顏色依用途命名，換色只改這裡。
-   :root 是目前的正式配色；data-look='trial' 是美術試看版，只在點餐頁與結算頁啟用 */
+   所有顏色依用途命名，換色只改這裡。元件裡不要直接寫 bg-stone-200 這類固定顏色 */
 :root {
-  --page: var(--color-stone-100); /* 頁面底色 */
-  --surface: var(--color-white); /* 卡片與視窗 */
-  --ink: var(--color-stone-950); /* 主要文字 */
-  --bar: var(--color-stone-900); /* 上方狀態列、目前分頁 */
-  --sold: var(--color-amber-300); /* 狀態列的已售碗數 */
-  --line: var(--color-stone-400); /* 卡片外框 */
-  --edge: var(--color-stone-500); /* 按鈕與欄位外框 */
-  --rule: var(--color-stone-300); /* 分隔線 */
-  --strip: var(--color-amber-100); /* 待取餐條 */
-  --pad: var(--color-stone-200); /* 數字鍵與收現區底色 */
-  --tonal: var(--color-white); /* 一般按鈕 */
-  --tonal-edge: var(--color-stone-500);
-  --off: var(--color-stone-300); /* 不能按的按鈕 */
-  --on-off: var(--color-stone-700);
-  --tray: var(--color-stone-200); /* 收現區底色 */
-  --inset: var(--color-white); /* 卡片裡的小區塊 */
-  --press: var(--color-stone-200); /* 白色按鈕按下 */
-  --primary: var(--color-emerald-800); /* 每頁最重要的按鈕 */
-  --primary-press: var(--color-emerald-950);
-  --on-primary: var(--color-white);
-  --accent: var(--color-emerald-800); /* 次要按鈕，只能配大而粗的白字 */
-  --accent-press: var(--color-emerald-950);
-  --on-accent: var(--color-white);
-  --strong: var(--color-red-700); /* 結束場次 */
-  --strong-press: var(--color-red-900);
-  --on-strong: var(--color-white);
-  --danger: var(--color-red-700); /* 只用於未收款、錯誤、作廢與刪除 */
-  --danger-press: var(--color-red-900);
-  --on-danger: var(--color-white);
-  --todo: var(--color-red-700); /* 還沒完成的事項 */
-  --focus: var(--color-amber-300); /* 重點數字區塊，如應找零 */
-  --on-focus: var(--color-stone-950);
-  --hero: var(--color-stone-900); /* 預估淨利 */
-  --on-hero: var(--color-white);
-  --hero-number: var(--color-amber-300);
-  --hero-loss: var(--color-red-300);
-  --notice: var(--color-amber-300); /* 提醒與說明 */
-  --notice-press: var(--color-amber-400);
-  --ok: var(--color-emerald-200); /* 盤點吻合 */
-  --over: var(--color-amber-300); /* 盤點溢收 */
-  --paid-in: var(--color-emerald-200); /* 待取餐：收 */
-  --paid-out: var(--color-amber-300); /* 待取餐：找 */
-  --on-paid-out: var(--color-stone-950);
-  --toast: var(--color-emerald-800); /* 完成提示 */
-  --on-toast: var(--color-white);
-  --link: var(--color-blue-800); /* 備註與可點文字 */
-}
-
-[data-look='trial'] {
   --page: #eee9df; /* 頁面底色 */
   --surface: #fcf9f2; /* 卡片與視窗 */
   --ink: #050505; /* 主要文字 */
   --bar: #050505; /* 上方狀態列、目前分頁 */
-  --sold: #fcf9f2; /* 狀態列的已售碗數 */
-  --line: transparent; /* 卡片外框 */
   --edge: #857d70; /* 按鈕與欄位外框 */
   --rule: #ddd6c9; /* 分隔線 */
   --strip: #ddd6cb; /* 待取餐條 */
@@ -75,8 +23,6 @@
   --tonal: #ddd6cb;
   --off: #e9e6e1; /* 不能按的按鈕 */
   --on-off: #655f56;
-  --tonal-edge: transparent;
-  --tray: transparent;
   --inset: #f3eee4;
   --press: #cfc6b9; /* 白色按鈕按下 */
   --primary: #050505; /* 每頁最重要的按鈕 */
@@ -91,13 +37,10 @@
   --danger: #b42318; /* 只用於未收款、錯誤、作廢與刪除 */
   --danger-press: #7a1710;
   --on-danger: #fcf9f2;
-  --todo: #050505; /* 還沒完成的事項 */
   --focus: #f2c84b; /* 重點數字區塊，如應找零 */
   --on-focus: #050505;
   --hero: #afa2fe; /* 預估淨利 */
   --on-hero: #050505;
-  --hero-number: #050505;
-  --hero-loss: #050505;
   --notice: #dad4ff; /* 提醒與說明 */
   --notice-press: #c3baff;
   --ok: #a9cdb0; /* 盤點吻合 */
@@ -108,6 +51,7 @@
   --toast: #4b3fb0; /* 完成提示 */
   --on-toast: #fcf9f2;
   --link: #4b3fb0; /* 備註與可點文字 */
+  --chart: #6a5bd0; /* 長條圖與用量條 */
   /* 品項色依建立順序分配，都配黑字 */
   --item-1: #afa2fe; /* 淺紫 */
   --item-2: #cfc6b9; /* 米色 */
@@ -117,20 +61,16 @@
   --item-6: #e8c468; /* 芥末黃 */
   --item-7: #e5aebb; /* 乾燥玫瑰 */
   --item-8: #7fc4be; /* 灰湖綠 */
+}
+
+@theme {
   /* 所有白色改為乳白，避免死白 */
   --color-white: #fcf9f2;
-  /* 顆粒質感：預先做好的小圖平鋪。不使用即時濾鏡或疊色，捲動時不增加負擔 */
-  --grain: url('./assets/grain.webp');
-  /* 圓角加大；字重收斂，讓大標與內文有層次 */
   --radius-xl: 1rem;
   --radius-2xl: 1.375rem;
-  /* 500 對應蘋方的中黑體，700 對應中粗體 */
+  /* 500 對應蘋方的中黑體，700 對應中粗體，讓大標與內文有層次 */
   --font-weight-bold: 500;
   --font-weight-black: 700;
-  /* 英文與數字用 Inter Tight，中文維持手機內建字體 */
-  font-family: 'Inter Tight', -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
-  /* 數字等寬，避免金額變動時跳動 */
-  font-variant-numeric: tabular-nums;
 }
 
 @theme inline {
@@ -138,17 +78,13 @@
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-bar: var(--bar);
-  --color-sold: var(--sold);
-  --color-line: var(--line);
   --color-edge: var(--edge);
   --color-rule: var(--rule);
   --color-strip: var(--strip);
   --color-pad: var(--pad);
   --color-tonal: var(--tonal);
-  --color-tonal-edge: var(--tonal-edge);
   --color-off: var(--off);
   --color-on-off: var(--on-off);
-  --color-tray: var(--tray);
   --color-inset: var(--inset);
   --color-press: var(--press);
   --color-primary: var(--primary);
@@ -163,13 +99,10 @@
   --color-danger: var(--danger);
   --color-danger-press: var(--danger-press);
   --color-on-danger: var(--on-danger);
-  --color-todo: var(--todo);
   --color-focus: var(--focus);
   --color-on-focus: var(--on-focus);
   --color-hero: var(--hero);
   --color-on-hero: var(--on-hero);
-  --color-hero-number: var(--hero-number);
-  --color-hero-loss: var(--hero-loss);
   --color-notice: var(--notice);
   --color-notice-press: var(--notice-press);
   --color-ok: var(--ok);
@@ -180,14 +113,15 @@
   --color-toast: var(--toast);
   --color-on-toast: var(--on-toast);
   --color-link: var(--link);
-  --color-item-1: var(--item-1, var(--color-white));
-  --color-item-2: var(--item-2, var(--color-white));
-  --color-item-3: var(--item-3, var(--color-white));
-  --color-item-4: var(--item-4, var(--color-white));
-  --color-item-5: var(--item-5, var(--color-white));
-  --color-item-6: var(--item-6, var(--color-white));
-  --color-item-7: var(--item-7, var(--color-white));
-  --color-item-8: var(--item-8, var(--color-white));
+  --color-chart: var(--chart);
+  --color-item-1: var(--item-1);
+  --color-item-2: var(--item-2);
+  --color-item-3: var(--item-3);
+  --color-item-4: var(--item-4);
+  --color-item-5: var(--item-5);
+  --color-item-6: var(--item-6);
+  --color-item-7: var(--item-7);
+  --color-item-8: var(--item-8);
 }
 
 /* 小動態：只移動、縮放與淡入，都在 0.2 秒內，且不延後任何操作 */
@@ -217,9 +151,6 @@
   }
 }
 
-/* 只在試看版生效的版面，例如 trial:text-xl */
-@custom-variant trial (&:where([data-look='trial'], [data-look='trial'] *));
-
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -234,7 +165,10 @@
   }
   body {
     @apply bg-page text-ink;
-    font-family: -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+    /* 英文與數字用 Inter Tight，中文用手機內建字體 */
+    font-family: 'Inter Tight', -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+    /* 數字等寬，避免金額變動時跳動 */
+    font-variant-numeric: tabular-nums;
   }
   button {
     @apply cursor-pointer select-none;
@@ -250,20 +184,20 @@
     font-size: max(16px, 1rem) !important;
   }
   :focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--link);
     outline-offset: 2px;
   }
 }
 
-/* 大色塊的顆粒質感。密集數字的卡片不加，保持清楚 */
+/* 大色塊的顆粒質感：預先做好的小圖平鋪，不用即時濾鏡，捲動時不增加負擔。密集數字的卡片不加 */
 @utility grain {
-  background-image: var(--grain, none);
+  background-image: url('./assets/grain.webp');
   background-size: 96px 96px;
 }
 
 /* 按下立即縮小，放開才彈回。手機若開啟「減少動態效果」則全部關閉 */
 @media (prefers-reduced-motion: no-preference) {
-  [data-look='trial'] button:not(:disabled) {
+  button:not(:disabled) {
     transition: scale 140ms ease-out;
     &:active {
       scale: 0.97;

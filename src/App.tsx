@@ -18,9 +18,6 @@ const TABS = [
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
-/** 美術試看版啟用的分頁。確認後改為全部套用，並移除這個清單 */
-const TRIAL_TABS: Tab[] = ['pos', 'settle']
-
 export default function App() {
   const { shift, saveFailed } = useStore()
   const toast = useToast()
@@ -29,10 +26,7 @@ export default function App() {
   const [renaming, setRenaming] = useState(false)
 
   return (
-    <div
-      data-look={TRIAL_TABS.includes(tab) ? 'trial' : undefined}
-      className="relative flex h-full flex-col bg-page grain text-ink pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
-    >
+    <div className="relative flex h-full flex-col bg-page grain text-ink pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
       <header className="flex touch-none min-h-16 items-center justify-between gap-3 bg-bar grain px-3 pt-[env(safe-area-inset-top)] text-white">
         {shift ? (
           <>
@@ -46,7 +40,7 @@ export default function App() {
               <PencilIcon className="size-4" />
             </button>
             <p className="shrink-0 text-lg font-bold">
-              已售 <span className="text-2xl font-black text-sold trial:text-3xl">{soldBowls(shift)}</span> 碗
+              已售 <span className="text-3xl font-black">{soldBowls(shift)}</span> 碗
             </p>
           </>
         ) : (
@@ -58,7 +52,7 @@ export default function App() {
         <div
           key={toast.text}
           role="status"
-          className="absolute inset-x-0 top-0 z-10 flex touch-none min-h-16 items-center gap-2 bg-toast grain px-3 trial:motion-safe:animate-drop pt-[env(safe-area-inset-top)] text-on-toast"
+          className="absolute inset-x-0 top-0 z-10 flex touch-none min-h-16 items-center gap-2 bg-toast grain px-3 motion-safe:animate-drop pt-[env(safe-area-inset-top)] text-on-toast"
         >
           <p className="min-w-0 flex-1 text-xl font-black">{toast.text}</p>
           {toast.undo && (
@@ -94,18 +88,18 @@ export default function App() {
         {tab === 'settings' && <SettingsPage />}
       </main>
 
-      <nav className="grid touch-none grid-cols-4 border-t-2 border-line bg-surface trial:border-rule">
+      <nav className="grid touch-none grid-cols-4 border-t-2 border-rule bg-surface">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-current={tab === t.id ? 'page' : undefined}
             onClick={() => setTab(t.id)}
-            className={`min-h-16 pt-1.5 pb-[env(safe-area-inset-bottom)] text-lg leading-6 font-black ${tab === t.id ? 'bg-bar text-white trial:bg-surface trial:text-ink' : 'text-ink'}`}
+            className="min-h-16 pt-1.5 pb-[env(safe-area-inset-bottom)] text-lg leading-6 font-black"
           >
-            {/* 目前分頁：試看版以黑色膠囊標示，不只靠顏色 */}
+            {/* 目前分頁以黑色膠囊標示，不只靠顏色 */}
             <span
-              className={`mx-auto flex h-7 w-14 items-center justify-center rounded-full ${tab === t.id ? 'trial:bg-bar trial:text-white trial:motion-safe:animate-pop' : ''}`}
+              className={`mx-auto flex h-7 w-14 items-center justify-center rounded-full ${tab === t.id ? 'bg-bar text-white motion-safe:animate-pop' : ''}`}
             >
               <t.Icon />
             </span>

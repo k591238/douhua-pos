@@ -93,7 +93,7 @@ export function NumberPad({
               type="button"
               aria-label={key === 'back' ? '倒退' : key}
               onClick={() => change(pressKey(fresh && key !== 'back' ? null : amount, key, max))}
-              className="min-h-[max(3rem,7.5dvh)] rounded-xl bg-pad text-3xl font-black active:bg-stone-400"
+              className="min-h-[max(3rem,7.5dvh)] rounded-xl bg-pad text-3xl font-black active:bg-press"
             >
               {key === 'back' ? '←' : key}
             </button>
