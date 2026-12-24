@@ -137,7 +137,7 @@ export function Dialog({
       }}
       className={`m-auto max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 text-stone-950 backdrop:bg-black/60 md:w-[calc(100%-2rem)] ${
         wide ? 'md:max-w-5xl' : 'md:max-w-lg'
-      } max-md:mb-0`}
+      } max-md:mb-0 max-md:shadow-[0_var(--viewport-gap,0px)_0_0_white]`}
     >
       <div className="flex max-h-[96dvh] flex-col overflow-hidden rounded-t-2xl bg-white md:rounded-2xl">
         <header className="flex touch-none items-center justify-between gap-3 border-b-2 border-stone-300 py-2 pr-2 pl-4">
@@ -145,7 +145,7 @@ export function Dialog({
           <Button onClick={onClose}>關閉</Button>
         </header>
         <div className="scroll-area min-h-0 flex-1 p-4">{children}</div>
-        <footer className="touch-none border-t-2 border-stone-300 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <footer className="touch-none border-t-2 border-stone-300 p-3 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--viewport-gap,0px)))]">
           {footer}
         </footer>
       </div>

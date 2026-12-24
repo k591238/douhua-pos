@@ -6,14 +6,11 @@
   }
   /* 整頁固定不動，只有內容區可以捲。iOS 只認 html 上的 overscroll-behavior，寫在 body 無效 */
   html,
-  body {
-    height: 100%;
+  body,
+  #root {
+    height: calc(100dvh + var(--viewport-gap, 0px));
     overflow: hidden;
     overscroll-behavior: none;
-  }
-  #root {
-    position: fixed;
-    inset: 0 0 auto;
   }
   body {
     @apply bg-stone-100 text-stone-950;

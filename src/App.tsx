@@ -25,7 +25,7 @@ export default function App() {
   const [renaming, setRenaming] = useState(false)
 
   return (
-    <div className="relative flex h-dvh flex-col">
+    <div className="relative flex h-full flex-col">
       <header className="flex touch-none min-h-16 items-center justify-between gap-3 bg-stone-900 px-3 pt-[env(safe-area-inset-top)] text-white">
         {shift ? (
           <>
@@ -84,14 +84,14 @@ export default function App() {
         {tab === 'settings' && <SettingsPage />}
       </main>
 
-      <nav className="grid touch-none grid-cols-4 border-t-2 border-stone-400 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="grid touch-none grid-cols-4 border-t-2 border-stone-400 bg-white">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-current={tab === t.id ? 'page' : undefined}
             onClick={() => setTab(t.id)}
-            className={`min-h-16 text-lg font-black ${tab === t.id ? 'bg-stone-900 text-white' : 'text-stone-950'}`}
+            className={`min-h-16 pb-[env(safe-area-inset-bottom)] text-lg font-black ${tab === t.id ? 'bg-stone-900 text-white' : 'text-stone-950'}`}
           >
             <span aria-hidden className="block text-xl leading-tight">
               {t.icon}
