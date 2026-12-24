@@ -13,7 +13,7 @@ function ChangeText({ total, received }: { total: number; received: number }) {
     <span
       role="status"
       className={`mt-2 flex items-baseline justify-between gap-2 rounded-lg px-3 py-1.5 font-black ${
-        change < 0 ? 'bg-red-700 text-white' : 'bg-amber-300 text-stone-950'
+        change < 0 ? 'bg-danger text-on-danger' : 'bg-focus text-on-focus'
       }`}
     >
       <span className="text-lg">{change < 0 ? '還差' : '應找零'}</span>
@@ -47,17 +47,17 @@ export function PaymentPicker({
         ))}
       </div>
       {method === 'cash' && (
-        <div className="space-y-2 rounded-xl bg-stone-200 p-2">
+        <div className="space-y-2 rounded-xl bg-tray p-2 trial:p-0">
           <button
             type="button"
             aria-label="實收現金，點擊輸入金額"
             onClick={() => setKeypad(true)}
-            className="block w-full rounded-xl border-2 border-stone-500 bg-white p-3 active:bg-stone-100"
+            className="block w-full rounded-xl border-2 border-edge bg-surface p-3 active:bg-stone-100"
           >
             <span className="flex items-center justify-between gap-2">
               <span className="text-left">
                 <span className="block text-lg leading-tight font-bold">實收現金</span>
-                <span className="block text-blue-800 underline">點此輸入</span>
+                <span className="block text-link underline">點此輸入</span>
               </span>
               <span className={received === null ? 'text-lg font-bold' : 'text-3xl font-black'}>
                 {received === null ? '未輸入（剛好）' : money(received)}

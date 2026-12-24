@@ -40,7 +40,7 @@ export function CashCountDialog({
               type="button"
               aria-label={`${d} 元，${count[d] ?? 0} ${unit(d)}`}
               onClick={() => setActive(d)}
-              className="flex min-h-14 w-full items-center gap-2 rounded-xl border-2 border-stone-500 bg-white px-3 text-lg font-bold active:bg-stone-200"
+              className="flex min-h-14 w-full items-center gap-2 rounded-xl border-2 border-tonal-edge bg-tonal px-3 text-lg font-bold active:bg-press"
             >
               <span className="w-20 text-left">{d} 元</span>
               <span className={count[d] === undefined ? '' : 'text-xl font-black'}>
@@ -61,7 +61,7 @@ export function CashCountDialog({
           max={9999}
           format={(n) => `${n} ${unit(active)}`}
           below={(n) => (
-            <p className="mt-2 flex items-baseline justify-between rounded-lg bg-amber-300 px-3 py-1.5 font-black">
+            <p className="mt-2 flex items-baseline justify-between rounded-lg bg-focus text-on-focus px-3 py-1.5 font-black">
               <span className="text-lg">小計</span>
               <span className="text-3xl">{money(active * n)}</span>
             </p>

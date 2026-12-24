@@ -58,7 +58,7 @@ export function SettlePage({ goPos }: { goPos: () => void }) {
         <Summary title="④ 今日結算" result={result} rates={rates} />
         <Card title="⑤ 匯出與結束場次">
           <ExportButtons shift={shift} rates={rates} />
-          <Button variant="danger" className="w-full" onClick={() => setClosing(true)}>
+          <Button variant="strong" className="w-full" onClick={() => setClosing(true)}>
             結束場次
           </Button>
         </Card>
@@ -88,7 +88,7 @@ export function SettlePage({ goPos }: { goPos: () => void }) {
 function CountRow({ counted, total, onClick }: { counted: boolean; total: number; onClick: () => void }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <p className={counted ? 'text-3xl font-black' : 'text-lg font-bold text-red-700'}>
+      <p className={counted ? 'text-3xl font-black trial:text-4xl' : 'text-lg font-bold text-todo trial:rounded-full trial:bg-notice trial:px-4 trial:py-1.5'}>
         {counted ? money(total) : '還沒清點'}
       </p>
       <Button variant={counted ? 'secondary' : 'primary'} className="shrink-0" onClick={onClick}>
@@ -99,7 +99,7 @@ function CountRow({ counted, total, onClick }: { counted: boolean; total: number
 }
 
 const diffColor = (diff: number) =>
-  diff === 0 ? 'bg-emerald-200' : diff > 0 ? 'bg-amber-300' : 'bg-red-700 text-white'
+  diff === 0 ? 'bg-ok' : diff > 0 ? 'bg-over' : 'bg-danger text-on-danger'
 
 function CashCheck({ result }: { result: Settlement }) {
   const { opening, openingCounted, closing, net, expected, diff } = result.cash
@@ -114,7 +114,7 @@ function CashCheck({ result }: { result: Settlement }) {
       </dl>
       <p className={`rounded-xl p-3 text-center text-2xl font-black ${diffColor(diff)}`}>{diffLabel(diff)}</p>
       {!openingCounted && (
-        <p className="font-bold text-red-700">開攤本金還沒清點，目前以 $0 計算，差額不準確。</p>
+        <p className="font-bold text-danger">開攤本金還沒清點，目前以 $0 計算，差額不準確。</p>
       )}
       {diff < 0 && result.expenses > 0 && (
         <p className="font-bold">
@@ -136,7 +136,7 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
     <Card title="② 今日雜支">
       <ul className="space-y-2">
         {shift.expenses.map((e) => (
-          <li key={e.id} className="rounded-xl border-2 border-stone-400 p-3">
+          <li key={e.id} className="rounded-xl border-2 border-line p-3 trial:bg-inset">
             <div className="flex items-baseline justify-between gap-3 text-lg font-bold">
               <span className="min-w-0 break-words">{e.category}</span>
               <span className="shrink-0 text-xl font-black">{money(e.amount)}</span>
@@ -158,7 +158,7 @@ function Expenses({ shift, total }: { shift: Shift; total: number }) {
           <Row label="雜支合計" value={money(total)} strong />
         </dl>
       )}
-      <Button variant="primary" className="w-full" onClick={() => setEditing('new')}>
+      <Button variant="accent" className="w-full" onClick={() => setEditing('new')}>
         ＋ 新增支出
       </Button>
       {editing && (

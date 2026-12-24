@@ -48,18 +48,18 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
         </div>
       }
     >
-      <div className="mb-4 flex items-center gap-2 rounded-xl bg-stone-100 p-2 pl-3">
+      <div className="mb-4 flex items-center gap-2 rounded-xl bg-page p-2 pl-3">
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold">
             共 {count} 碗：{items.map((i) => `${i.name}×${i.qty}`).join('、')}
           </p>
-          {draft.note.trim() && <p className="font-bold text-blue-800">備註：{draft.note}</p>}
+          {draft.note.trim() && <p className="font-bold text-link">備註：{draft.note}</p>}
         </div>
         <button
           type="button"
           onClick={() => setEditingDiscount(true)}
-          className={`min-h-14 shrink-0 rounded-xl border-2 border-stone-500 px-3 font-bold ${
-            discount > 0 ? 'bg-amber-300' : 'bg-white active:bg-stone-200'
+          className={`min-h-14 shrink-0 rounded-xl border-2 border-tonal-edge px-3 font-bold ${
+            discount > 0 ? 'bg-notice' : 'bg-tonal active:bg-press'
           }`}
         >
           {draft.discount.kind === 'comp'
@@ -74,7 +74,7 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
         <div>
           <Section title="付款方式">
             {total === 0 ? (
-              <p className="rounded-xl bg-amber-300 p-3 text-lg font-bold">招待，不需收款</p>
+              <p className="rounded-xl bg-notice p-3 text-lg font-bold">招待，不需收款</p>
             ) : (
               <div className="space-y-3">
                 {!draft.unpaid && (
@@ -87,7 +87,7 @@ export function CheckoutDialog({ onClose }: { onClose: () => void }) {
                 )}
                 <label
                   className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 text-lg font-bold ${
-                    draft.unpaid ? 'border-red-700 bg-red-700 text-white' : 'border-stone-500 bg-white'
+                    draft.unpaid ? 'border-danger bg-danger text-on-danger' : 'border-edge bg-surface'
                   }`}
                 >
                   <input

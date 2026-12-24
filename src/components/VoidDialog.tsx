@@ -32,7 +32,7 @@ export function VoidDialog({ order, onClose }: { order: Order; onClose: () => vo
     >
       <div className="space-y-3 text-lg">
         <p className="text-xl font-bold">{order.items.map((i) => `${i.name}×${i.qty}`).join('、')}</p>
-        <p className="rounded-xl bg-amber-300 p-3 font-bold">{refundHint(order)}</p>
+        <p className="rounded-xl bg-notice p-3 font-bold">{refundHint(order)}</p>
         <p>作廢後不計入碗數、營收與成本，但會保留紀錄供日後查帳。</p>
       </div>
     </Dialog>

@@ -47,11 +47,11 @@ export function DiscountDialog({
           type="button"
           aria-label="折讓金額，點擊輸入"
           onClick={() => setKeypad(true)}
-          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-stone-500 bg-white p-3 active:bg-stone-100"
+          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-edge bg-surface p-3 active:bg-stone-100"
         >
           <span className="text-left">
             <span className="block text-lg leading-tight font-bold">折讓金額</span>
-            <span className="block text-blue-800 underline">點此輸入</span>
+            <span className="block text-link underline">點此輸入</span>
           </span>
           <span className="text-3xl font-black">{off > 0 ? `-${money(off)}` : money(0)}</span>
         </button>
@@ -87,7 +87,7 @@ export function DiscountDialog({
             </>
           }
           below={(amount) => (
-            <p className="mt-2 flex items-baseline justify-between rounded-lg bg-amber-300 px-3 py-1.5 font-black">
+            <p className="mt-2 flex items-baseline justify-between rounded-lg bg-focus text-on-focus px-3 py-1.5 font-black">
               <span className="text-lg">折後實收</span>
               <span className="text-3xl">{money(subtotal - amount)}</span>
             </p>

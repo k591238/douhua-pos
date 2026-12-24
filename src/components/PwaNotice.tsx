@@ -8,7 +8,7 @@ export function UpdateNotice() {
   const [updating, setUpdating] = useState(false)
   if (!updateReady) return null
   return (
-    <div className="space-y-2 rounded-xl bg-amber-300 p-4">
+    <div className="space-y-2 rounded-xl bg-notice p-4">
       <p className="text-lg font-black">有新版本可以更新</p>
       <p className="font-bold">更新只要幾秒，訂單、購物車和設定都會保留。</p>
       <Button variant="primary" className="w-full"

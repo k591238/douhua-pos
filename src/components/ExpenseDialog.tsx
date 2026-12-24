@@ -53,11 +53,11 @@ export function ExpenseDialog({ expense, onClose }: { expense: Expense | null; o
           type="button"
           aria-label="支出金額，點擊輸入"
           onClick={() => setKeypad(true)}
-          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-stone-500 bg-white p-3 active:bg-stone-100"
+          className="flex w-full items-center justify-between gap-2 rounded-xl border-2 border-edge bg-surface p-3 active:bg-stone-100"
         >
           <span className="text-left">
             <span className="block text-lg leading-tight font-bold">金額</span>
-            <span className="block text-blue-800 underline">點此輸入</span>
+            <span className="block text-link underline">點此輸入</span>
           </span>
           <span className="text-3xl font-black">{money(amount ?? 0)}</span>
         </button>

@@ -3,9 +3,11 @@ import { CheckoutDialog } from '../components/CheckoutDialog'
 import { CollectDialog, PendingList, type CollectTarget } from '../components/PendingList'
 import { StorageWarning } from '../components/BackupSettings'
 import { InstallNotice, UpdateNotice } from '../components/PwaNotice'
+import { ChevronIcon } from '../components/icons'
 import { Button, Field, TextInput } from '../components/ui'
 import { VoidDialog } from '../components/VoidDialog'
 import { money, orderLabel } from '../lib/format'
+import { itemColors } from '../lib/itemColor'
 import { draftTotals, pendingOrders } from '../lib/orders'
 import { EMPTY_DRAFT } from '../lib/schema'
 import { isCounted } from '../lib/settlement'
@@ -13,6 +15,18 @@ import { defaultShiftName, isStaleShift } from '../lib/shift'
 import { changeQty, openShift, setDraft, useStore } from '../store'
 import { showToast } from '../toast'
 import type { Order } from '../types'
+
+/** 依序對應 index.css 的品項色。Tailwind 需要完整的類別名稱，不可用字串組合 */
+const ITEM_BG = [
+  'trial:bg-item-1',
+  'trial:bg-item-2',
+  'trial:bg-item-3',
+  'trial:bg-item-4',
+  'trial:bg-item-5',
+  'trial:bg-item-6',
+  'trial:bg-item-7',
+  'trial:bg-item-8',
+]
 
 /** 目前時間，回到前景時更新。主畫面 App 可能隔天才又打開 */
 function useNow() {
@@ -39,6 +53,7 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
   if (!shift) return <OpenShift />
 
   const menu = settings.menu.filter((m) => m.active)
+  const colors = itemColors(settings.menu)
   const pending = pendingOrders(shift)
   const { items, count, total } = draftTotals(draft, settings.menu)
   const qtyOf = (id: string) => items.find((i) => i.itemId === id)?.qty ?? 0
@@ -50,7 +65,7 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
   const checkoutButton = (
     <Button
       variant="primary"
-      className="min-h-16 w-full text-xl"
+      className="min-h-16 w-full text-xl trial:enabled:text-2xl"
       disabled={count === 0}
       onClick={() => setCheckout(true)}
     >
@@ -59,13 +74,13 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
   )
 
   const cart = (
-    <section className="rounded-xl border-2 border-stone-400 bg-white p-3">
+    <section className="rounded-xl border-2 border-line bg-surface p-3">
       <div className="flex min-h-14 items-center justify-between">
         <h2 className="text-xl font-black">購物車</h2>
         {count > 0 && <Button onClick={clear}>清空</Button>}
       </div>
       {count === 0 && <p className="text-lg">點品項加入，點一下加 1 碗</p>}
-      <ul className="divide-y-2 divide-stone-200">
+      <ul className="divide-y-2 divide-rule">
         {items.map((i) => (
           <li key={i.itemId} className="flex items-center gap-2 py-2">
             <div className="min-w-0 flex-1">
@@ -115,14 +130,21 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
                 key={m.id}
                 type="button"
                 onClick={() => changeQty(m.id, 1)}
-                className={`relative min-h-28 rounded-2xl border-3 p-3 text-left active:bg-emerald-200 ${
-                  qty > 0 ? 'border-emerald-800 bg-emerald-50' : 'border-stone-500 bg-white'
-                }`}
+                className={`grain relative min-h-28 rounded-2xl border-3 p-3 text-left active:bg-emerald-200 trial:flex trial:flex-col trial:justify-between trial:gap-2 trial:border-transparent trial:bg-origin-border trial:active:brightness-85 ${
+                  qty > 0
+                    ? 'border-emerald-800 bg-emerald-50 trial:border-ink!'
+                    : 'border-stone-500 bg-white'
+                } ${ITEM_BG[colors.get(m.id) ?? 0]}`}
               >
                 <span className="block pr-8 text-xl leading-tight font-black break-words">{m.name}</span>
-                <span className="mt-1 block text-xl font-bold">{money(m.price)}</span>
+                <span className="mt-1 block text-xl font-bold trial:mt-0 trial:self-end trial:text-[2rem] trial:leading-none trial:font-semibold">
+                  {money(m.price)}
+                </span>
                 {qty > 0 && (
-                  <span className="absolute top-2 right-2 min-w-9 rounded-full bg-emerald-800 px-2 py-1 text-center text-lg font-black text-white">
+                  <span
+                    key={qty}
+                    className="absolute top-2 right-2 min-w-9 rounded-full bg-emerald-800 px-2 py-1 text-center text-lg font-black text-white trial:bg-ink trial:text-xl trial:motion-safe:animate-pop"
+                  >
                     {qty}
                   </span>
                 )}
@@ -133,9 +155,9 @@ export function PosPage({ goSettings, goSettle }: { goSettings: () => void; goSe
         <div className="md:hidden">{cart}</div>
       </div>
 
-      <div className="touch-none border-t-2 border-stone-300 bg-white p-3 md:hidden">{checkoutButton}</div>
+      <div className="touch-none border-t-2 border-rule bg-surface p-3 md:hidden">{checkoutButton}</div>
 
-      <aside className="scroll-area hidden min-h-0 flex-col gap-3 border-l-2 border-stone-300 p-3 md:flex">
+      <aside className="scroll-area hidden min-h-0 flex-col gap-3 border-l-2 border-rule p-3 md:flex">
         {cart}
         {checkoutButton}
         <section>
@@ -156,7 +178,7 @@ function Reminder({ text, action, onClick }: { text: string; action: string; onC
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-amber-300 px-3 py-2 text-left text-lg font-bold active:bg-amber-400"
+      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-notice px-3 py-2 text-left text-lg font-bold active:bg-notice-press"
     >
       <span>{text}</span>
       <span className="shrink-0 underline">{action}</span>
@@ -177,19 +199,27 @@ function PendingStrip({
   const [open, setOpen] = useState(false)
   const unpaid = orders.filter((o) => o.payment === null).length
   return (
-    <div className="border-b-2 border-stone-300 bg-amber-100 md:hidden">
+    <div className="border-b-2 border-rule bg-strip grain trial:border-strip md:hidden">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="flex min-h-14 w-full touch-none items-center gap-2 px-3 text-lg font-black"
       >
-        <span className="shrink-0">待取餐 {orders.length}</span>
-        {unpaid > 0 && <span className="shrink-0 rounded-lg bg-red-700 px-2 text-white">未收款 {unpaid}</span>}
+        <span className="shrink-0">
+          待取餐{' '}
+          <span key={orders.length} className="inline-block trial:motion-safe:animate-pop">
+            {orders.length}
+          </span>
+        </span>
+        {unpaid > 0 && <span className="shrink-0 rounded-lg bg-danger px-2 text-on-danger">未收款 {unpaid}</span>}
         <span className="min-w-0 flex-1 truncate text-left text-base font-bold">
           {!open && orders.map(orderLabel).join('、')}
         </span>
-        <span className="shrink-0">{open ? '收合 ▲' : '展開 ▼'}</span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          {open ? '收合' : '展開'}
+          <ChevronIcon up={open} className="size-4" />
+        </span>
       </button>
       {open && (
         <div className="scroll-area max-h-[45dvh] px-3 pb-3">

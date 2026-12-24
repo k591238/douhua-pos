@@ -43,20 +43,20 @@ export function PendingList({
       {orders.map((o) => (
         <li
           key={o.id}
-          className={`rounded-xl border-2 bg-white p-3 ${o.payment === null ? 'border-red-700' : 'border-stone-400'}`}
+          className={`rounded-xl border-2 bg-surface p-3 ${o.payment === null ? 'border-danger trial:border-3' : 'border-line'}`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               {o.tag && <p className="text-4xl leading-tight font-black break-words">{o.tag}</p>}
               <p className="text-xl font-bold">{o.items.map((i) => `${i.name}×${i.qty}`).join('、')}</p>
             </div>
-            <div className="shrink-0 text-right text-stone-700">
+            <div className="shrink-0 text-right text-stone-700 trial:text-ink">
               <p>單 #{o.seq}</p>
-              <p className="font-bold text-stone-950">{elapsed(o.createdAt, now)}</p>
+              <p className="font-bold text-ink">{elapsed(o.createdAt, now)}</p>
             </div>
           </div>
           {o.payment !== null && <PaymentLine order={o} />}
-          {o.note && <p className="font-bold text-blue-800">備註：{o.note}</p>}
+          {o.note && <p className="font-bold text-link">備註：{o.note}</p>}
           <div className="mt-2 flex gap-2">
             <Button className="shrink-0 px-3!" aria-label={`作廢 ${orderLabel(o)}`} onClick={() => onVoid(o)}>
               作廢
@@ -90,8 +90,8 @@ function PaymentLine({ order }: { order: Order }) {
       </span>
       {change > 0 && (
         <span className="flex gap-1.5">
-          <span className="rounded-lg bg-emerald-200 px-2">收 {money(order.cashReceived!)}</span>
-          <span className="rounded-lg bg-amber-300 px-2">找 {money(change)}</span>
+          <span className="rounded-lg bg-paid-in px-2">收 {money(order.cashReceived!)}</span>
+          <span className="rounded-lg bg-paid-out px-2 text-on-paid-out">找 {money(change)}</span>
         </span>
       )}
     </p>
@@ -131,7 +131,7 @@ export function CollectDialog({ target, onClose }: { target: CollectTarget; onCl
         </Button>
       }
     >
-      <p className="mb-4 rounded-xl bg-red-700 p-3 text-center text-2xl font-black text-white">
+      <p className="mb-4 rounded-xl bg-danger p-3 text-center text-2xl font-black text-on-danger">
         尚未收款 {money(total)}
       </p>
       <PaymentPicker

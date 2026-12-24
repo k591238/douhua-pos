@@ -38,7 +38,7 @@ export function CloseShiftDialog({
       onClose={onClose}
       footer={
         <Button
-          variant="danger"
+          variant="strong"
           className="min-h-16 w-full text-xl"
           onClick={() => {
             const closed = archiveShift()
@@ -53,12 +53,12 @@ export function CloseShiftDialog({
     >
       <div className="space-y-4">
         {failed && (
-          <p role="alert" className="rounded-xl bg-red-700 p-3 text-lg font-bold text-white">
+          <p role="alert" className="rounded-xl bg-danger p-3 text-lg font-bold text-on-danger">
             封存失敗，場次資料沒有變動。可能是儲存空間已滿，請先匯出 CSV 保存。
           </p>
         )}
         {warnings.length > 0 && (
-          <div className="rounded-xl bg-amber-300 p-3 text-lg font-bold">
+          <div className="rounded-xl bg-notice p-3 text-lg font-bold">
             <p className="font-black">還有事情沒完成：</p>
             <ul className="list-disc pl-6">
               {warnings.map((w) => (

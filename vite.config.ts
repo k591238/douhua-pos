@@ -38,7 +38,7 @@ export default defineConfig(({ command, isPreview }) => {
         },
         workbox: {
           // 圖示由 includeAssets 與 manifest 加入
-          globPatterns: ['**/*.{js,css,html}'],
+          globPatterns: ['**/*.{js,css,html,woff2,webp}'],
           cleanupOutdatedCaches: true,
         },
       }),
